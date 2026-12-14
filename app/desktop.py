@@ -10,6 +10,7 @@ from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (QApplication, QFrame, QListWidget, QLabel, QComboBox, QLineEdit,
     QProgressBar, QPlainTextEdit, QSizePolicy, QWidget, QPushButton, QMessageBox)
 from art import ICONS, SAMPLES
+from guide import Guide, SHOW_KEY
 
 APP_ID = 'PhDPilot.Community.Desktop'
 HERE = Path(__file__).resolve().parent
@@ -68,7 +69,7 @@ def skin(light):
     QLabel#pinned {{background:{tint};color:{purple};padding:6px;border-radius:7px;font-size:16px;}}
     QPushButton,QLineEdit,QComboBox,QPlainTextEdit,QListWidget {{background:{soft};border:1px solid {border};border-radius:7px;padding:7px 10px;}}
     QPushButton#nav,QPushButton#flat,QComboBox#subtle {{background:transparent;color:{muted};border:1px solid transparent;padding:6px 7px;}}
-    QPushButton#nav {{text-align:left;padding:11px 9px;}}
+    QPushButton#nav {{text-align:left;padding:7px 9px;}}
     QPushButton:hover,QPushButton#nav:checked,QPushButton#flat:checked,QPushButton#flat:hover,QPushButton#nav:hover {{background:{tint};color:{purple};}}
     QPushButton#cta {{color:white;font-weight:700;background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #5764d7,stop:1 #7855dc);padding:9px 15px;border:0;}}
     QPushButton#cta:disabled {{background:{soft};color:{muted};}}
@@ -117,7 +118,7 @@ class DeepPilot(pilot.Pilot):
         self.mentor=''
         self.mentor_share=False
         self.cfd=cfd.Library(self.ai_settings)
-        self.setWindowTitle('PhD Pilot   /   Community 1.0.2')
+        self.setWindowTitle('PhD Pilot   /   Community 1.1.0')
         self.duo=InterviewOverlay(self,icon,'duo')
         for view in (self.answer,self.ref.text,self.duo.answer):
             view.outline_jump.connect(self.jump_to_paragraph)
@@ -136,8 +137,8 @@ class DeepPilot(pilot.Pilot):
             if w and w not in keep:
                 w.hide()
                 w.deleteLater()
-        side.setContentsMargins(12,24,12,16)
-        side.setSpacing(6)
+        side.setContentsMargins(12,18,12,12)
+        side.setSpacing(4)
         brand=label(' PhD Pilot','brand')
         ICONS['Plane']='<path fill="#b3afff" d="M2 10L22 2 14 22 11 14 19 5 9 12Z" stroke="none"/>'
         plane=label()
@@ -159,6 +160,10 @@ class DeepPilot(pilot.Pilot):
                               ('PanelTopOpen','参考回答',self.ref.toggle),('MonitorPlay','双屏演练',self.displays)]:
             side.addWidget(tool(k,'  '+name,action,'nav'))
         side.addStretch()
+        self.guide=None
+        self.guide_btn=tool('BookOpen','  使用引导',self.open_guide,'nav','使用引导 (F1)')
+        side.addWidget(self.guide_btn)
+        QShortcut('F1',self,activated=self.open_guide)
         side.addWidget(self.indicator)
         side.addWidget(self.side_stop)
         side.addLayout(row(small('字体',self.about_font),None,tool('Keyboard','',self.keys,tip='快捷键'),tool('Sun','',self.flip,tip='切换深浅主题')))
@@ -173,6 +178,20 @@ class DeepPilot(pilot.Pilot):
             self.notice.setText('文字模式可用。点击「开始采集」可先下载英文语音模型，完成后需再次点击并授权。')
             self.check.setText('缺少英文语音模型，请先点击「下载英文语音模型」。')
         self.tick()
+
+    def show_startup_guide(self):
+        if self.ai_settings.value(SHOW_KEY,True,type=bool):
+            self.open_guide(startup=True)
+
+    def open_guide(self,startup=False):
+        if self.guide is None:
+            self.guide=Guide(self,icon,'首次点击「下载英文语音模型」并确认，约 148 MB。完成后自动预热。显卡异常时可勾选强制 CPU 模式。')
+        if not self.guide.isVisible():
+            self.guide.select(0)
+            self.guide.skip.setText('跳过本次' if startup else '关闭')
+        self.guide.showNormal()
+        self.guide.raise_()
+        self.guide.activateWindow()
 
     def create_floats(self):
         self.sub=InterviewOverlay(self,icon,'captions')
@@ -245,9 +264,11 @@ class DeepPilot(pilot.Pilot):
             dialog.deleteLater()
 
     def keys(self):
-        self.warn('Alt + R   专注阅读\nAlt + L   锁定或解锁回答\nAlt + B   字幕 + 回答浮窗\nAlt + T   字幕浮窗\nAlt + F   双屏演练\nAlt + Enter   请求 AI 回答')
+        self.warn('F1   使用引导\nAlt + R   专注阅读\nAlt + L   锁定或解锁回答\nAlt + B   字幕 + 回答浮窗\nAlt + T   字幕浮窗\nAlt + F   双屏演练\nAlt + Enter   请求 AI 回答')
 
     def closeEvent(self,event):
+        if self.guide:
+            self.guide.close()
         if self.duo:
             self.duo.close()
         super().closeEvent(event)
@@ -689,4 +710,5 @@ if __name__=='__main__':
     app.setStyleSheet(skin(False))
     win=DeepPilot()
     win.show()
+    win.show_startup_guide()
     sys.exit(app.exec())

@@ -133,6 +133,62 @@ class Release(unittest.TestCase):
         self.assertIn('采集异常',w.clock.text())
         self.assertIsNone(w.started)
 
+    def test_guide_skip_and_preference(self):
+        w=self.w
+        w.show_startup_guide()
+        g=w.guide
+        self.assertTrue(g.isVisible() and g.on_start.isChecked())
+        self.assertFalse(g.isModal())
+        g.skip.click()
+        self.assertFalse(g.isVisible())
+        w.show_startup_guide()
+        self.assertTrue(g.isVisible())
+        g.on_start.click()
+        g.reject()
+        w.close()
+        w=DeepPilot(self.folder)
+        self.addCleanup(w.close)
+        w.show()
+        w.show_startup_guide()
+        self.assertIsNone(w.guide)
+        w.guide_btn.click()
+        self.assertTrue(w.guide.isVisible())
+        self.assertFalse(w.guide.on_start.isChecked())
+        w.guide.on_start.click()
+        w.guide.close()
+        w.show_startup_guide()
+        self.assertTrue(w.guide.isVisible())
+
+    def test_guide_during_capture(self):
+        import threading
+        w=self.w
+        w.example(1)
+        current=w.current
+        session=w.session
+        stop=w.stop_event=threading.Event()
+        try:
+            w.guide_btn.click()
+            g=w.guide
+            g.next_btn.click()
+            self.assertEqual(g.index,1)
+            w.guide_btn.click()
+            self.assertIs(w.guide,g)
+            self.assertEqual(g.index,1)
+            g.back.click()
+            self.assertEqual(g.index,0)
+            for i,tab in enumerate(g.tabs):
+                tab.click()
+                self.assertEqual(g.index,i)
+            g.next_btn.click()
+            self.assertFalse(g.isVisible())
+            self.assertIs(w.current,current)
+            self.assertEqual(w.session,session)
+            self.assertFalse(stop.is_set())
+            self.assertFalse(w.cloud_allowed)
+        finally:
+            w.stop_event=None
+
+
     def test_cloud_opt_in(self):
         w=self.w
         w.bank.add([('How would you organise a study?','Synthetic private answer.')])

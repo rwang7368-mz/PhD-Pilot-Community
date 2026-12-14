@@ -7,7 +7,7 @@ Windows 默认数据目录为 `%LOCALAPPDATA%\PhDPilotCommunity`。未设置 LOC
 | 位置 | 内容 |
 |---|---|
 | `knowledge_base/personal.sqlite3` | 个人问答、别名、资料条目、所选原文片段和来源标识 |
-| `config/reasoning.ini` | 导师备注、自定义识别词、界面及检索偏好 |
+| `config/reasoning.ini` | 导师备注、自定义识别词、启动时显示使用引导的选择、界面及检索偏好 |
 | `config/audio.json` | 设备名称、编号、偏好 |
 | `config/subjects/` | 主动导入的专业库副本 |
 | `models/` | 下载的模型及分词器 |

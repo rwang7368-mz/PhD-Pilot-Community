@@ -6,7 +6,7 @@
 
 戴上耳机也能转写对方的英语。开启 DeepSeek 翻译后，可在同一浮窗里查看中英字幕和参考回答。语音识别在本机完成，中文翻译需要联网和自己的 API 密钥。
 
-[**下载 Windows x64 免安装启动器**](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/download/v1.0.2/PhD-Pilot-Community.exe) · [版本与校验值](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/tag/v1.0.2) · [快速开始](#快速开始) · [隐私说明](PRIVACY.md) · [MIT](LICENSE)
+[**下载 Windows x64 免安装启动器**](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/download/v1.1.0/PhD-Pilot-Community.exe) · [版本与校验值](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/tag/v1.1.0) · [使用引导](#使用引导) · [快速开始](#快速开始) · [隐私说明](PRIVACY.md) · [MIT](LICENSE)
 
 ![实时面试主界面，展示中英字幕、会话记录及分段参考回答](docs/interview.png)
 
@@ -32,6 +32,20 @@ PhD Pilot provides real-time English transcription and optional Chinese translat
 | 查看中文翻译、提取材料信息、生成参考回答 | 自备 DeepSeek API 密钥，按需开启相应功能 |
 
 发布包不含预装模型、个人资料或 API 密钥。首次启动为本地模式。请只在获得参与方许可、且符合面试或会议规则时使用录音、转写和 AI 辅助功能。
+
+## 使用引导
+
+启动时会打开五页使用引导。可以按「下一步」顺序阅读，也可以点击顶部标签，直接查看音频设置、翻译与 AI、准备资料或浮窗操作。
+
+![使用引导首页，底部提供下次启动时显示、跳过本次和翻页按钮](docs/guide.png)
+
+| 想做什么 | 操作 |
+| --- | --- |
+| 这次直接进入主界面 | 点击「跳过本次」或按 Esc。默认下次启动仍会显示。 |
+| 以后不再自动弹出 | 取消勾选「下次启动时显示」。设置立即保存，随时可重新勾选。 |
+| 面试中查看帮助 | 点击左侧栏「使用引导」，或在主窗口按 F1。打开、翻页和关闭引导不会停止采集或清空会话。 |
+
+引导只展示说明，不会自动录音、下载模型或向 DeepSeek 发送资料。刚开始使用时，建议先用内置示例熟悉界面，再准备语音模型。
 
 ## 快速开始
 
