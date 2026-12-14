@@ -59,6 +59,7 @@ def skin(light):
     QWidget#rail {{background:{rail};border:0;border-right:1px solid {border};border-radius:0;}}
     QFrame#card,QDialog {{background:{panel};border:1px solid {border};border-radius:13px;}}
     QFrame#question {{background:qlineargradient(x1:0,y1:0,x2:0.65,y2:0.8,stop:0 {tint},stop:1 {panel});border:1px solid {'#d1cef1' if light else '#42405b'};border-radius:13px;}}
+    QLabel#author {{color:{'#776e99' if light else '#928cb5'};font-size:15px;font-weight:600;letter-spacing:1px;}}
     QLabel#brand {{font-size:22px;color:{fg};font-weight:700;}}
     QLabel#title {{font-size:23px;font-weight:700;}}
     QLabel#heading {{font-size:16px;font-weight:700;}}
@@ -96,6 +97,32 @@ def skin(light):
 def small(text,cb):
     return button(text,cb,'flat')
 
+class AuthorMark(QLabel):
+    """Use two lines on narrower screens without pushing the controls aside."""
+    def __init__(self):
+        super().__init__('RUI WANG, SWJTU')
+        self.setObjectName('author')
+        self.setAlignment(Qt.AlignCenter)
+        self.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
+
+    def paintEvent(self, event):
+        if self.fontMetrics().horizontalAdvance(self.text()) <= self.width():
+            return super().paintEvent(event)
+        painter=QPainter(self)
+        painter.setPen(self.palette().windowText().color())
+        font=self.font()
+        font.setLetterSpacing(QFont.AbsoluteSpacing,0)
+        for size in range(14,8,-1):
+            font.setPixelSize(size)
+            painter.setFont(font)
+            metrics=painter.fontMetrics()
+            if metrics.horizontalAdvance('RUI WANG,')<=self.width() and metrics.lineSpacing()*2<=self.height():
+                painter.drawText(self.rect(),Qt.AlignCenter,'RUI WANG,\nSWJTU')
+                break
+        painter.end()
+
+
 class DeepPilot(pilot.Pilot):
     def __init__(self,root=BASE):
         self.pinned=''
@@ -118,7 +145,7 @@ class DeepPilot(pilot.Pilot):
         self.mentor=''
         self.mentor_share=False
         self.cfd=cfd.Library(self.ai_settings)
-        self.setWindowTitle('PhD Pilot   /   Community 1.2.0')
+        self.setWindowTitle('PhD Pilot   /   Community 1.2.1')
         self.duo=InterviewOverlay(self,icon,'duo')
         for view in (self.answer,self.ref.text,self.duo.answer):
             view.outline_jump.connect(self.jump_to_paragraph)
@@ -315,7 +342,14 @@ class DeepPilot(pilot.Pilot):
         self.start_btn=tool('Play','开始采集',self.start,'cta')
         self.focus_btn=tool('Maximize','专注',self.focus_read,'')
         self.mentor_btn=small('导师背景',lambda:self.study_dialog('mentor'))
-        v.addLayout(row(label('实时面试','title'),self.clock,None,self.mentor_btn,self.focus_btn,self.mode,self.start_btn))
+        self.author=AuthorMark()
+        header=row(label('实时面试','title'),self.clock,self.author,self.mentor_btn,self.focus_btn,self.mode,self.start_btn)
+        header.setSpacing(8)
+        self.author.setMinimumWidth(72)
+        self.mode.setMinimumWidth(138)
+        self.mode.setSizePolicy(QSizePolicy.Preferred,QSizePolicy.Fixed)
+        header.setStretch(2,1)
+        v.addLayout(header)
         self.notice=label('选择与会议相同的耳机，或输入英文问题开始练习。','muted',True)
         v.addWidget(self.notice)
         layout=box(horizontal=True)

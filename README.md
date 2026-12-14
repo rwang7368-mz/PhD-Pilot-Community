@@ -6,9 +6,9 @@
 
 戴上耳机也能转写对方的英语。开启 DeepSeek 翻译后，可在同一浮窗里查看中英字幕和参考回答。语音识别在本机完成，中文翻译需要联网和自己的 API 密钥。
 
-**1.2.0 离线版** · Windows x64 · 单文件 EXE · 内置 Python、运行依赖、英文语音识别和 MiniLM 语义检索
+**1.2.1 离线版** · Windows x64 · 单文件 EXE · 内置 Python、运行依赖、英文语音识别和 MiniLM 语义检索
 
-[使用引导](#使用引导) · [快速开始](#快速开始) · [隐私说明](PRIVACY.md) · [MIT](LICENSE)
+[**下载 Windows 离线 EXE**](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/download/v1.2.1/PhD-Pilot-Community-1.2.1-Offline.exe) · [让 AI 下载整个项目](#让-ai-下载整个项目) · [使用引导](#使用引导) · [快速开始](#快速开始) · [隐私说明](PRIVACY.md) · [MIT](LICENSE)
 
 ![实时面试主界面，展示中英字幕、会话记录及分段参考回答](docs/interview.png)
 
@@ -35,6 +35,20 @@ PhD Pilot provides real-time English transcription and optional Chinese translat
 
 离线版不含个人资料或 API 密钥。首次启动为本地模式。请只在获得参与方许可、且符合面试或会议规则时使用录音、转写和 AI 辅助功能。
 
+## 让 AI 下载整个项目
+
+将下面的提示词复制给能联网、操作本机文件的 AI 助手。它会同时下载完整源码和对应的 Windows 离线程序。只想使用软件时，可以直接点击页首的 EXE 链接。
+
+```text
+请帮我把 PhD Pilot Community 的完整 Git 仓库和最新稳定版 Windows x64 离线 EXE 下载到本机。
+
+1. 在系统下载目录下新建 PhD-Pilot 文件夹，若已存在就使用新的带序号目录，不覆盖已有文件。
+2. 从 https://github.com/rwang7368-mz/PhD-Pilot-Community.git 执行完整的 git clone --recurse-submodules，保存到 source 子目录。保留 .git、分支历史、标签和隐藏文件，不要浅克隆。若没有 Git，请先说明并征求我的同意再安装。
+3. 在 https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/latest 确认最新稳定版本，把该版本的 PhD-Pilot-Community-版本号-Offline.exe 和同名 .sha256 文件下载到 release 子目录。不要只下载 Source code.zip。运行依赖、英文语音模型和语义检索模型已内置，无需另下旧版模型包。
+4. 计算 EXE 的 SHA-256，和发布页校验文件比对。确认源码中能找到该版本标签，检查 README.md、LICENSE、app、tests 和 portable 是否齐全。若校验失败或附件缺失，请明确报告，不要运行文件。
+5. 用中文告诉我源码与 EXE 的完整路径、版本号、校验结果和启动方法。只下载并核验，不自动运行程序、不读取个人资料、不配置 API 密钥。
+```
+
 ## 使用引导
 
 启动时会打开五页使用引导。可以按「下一步」顺序阅读，也可以点击顶部标签，直接查看音频设置、翻译与 AI、准备资料或浮窗操作。
@@ -53,11 +67,11 @@ PhD Pilot provides real-time English transcription and optional Chinese translat
 
 ### 方式一 · 单文件离线版
 
-1. 在 Windows 10/11 x64 上打开 `PhD-Pilot-Community-1.2.0-Offline.exe`（约 365 MB，未签名）。无需安装 Python、下载模型或单独解压。首次启动会校验并展开内置文件，建议系统盘至少预留 1 GB，再次启动复用运行环境。
+1. 在 Windows 10/11 x64 上打开 `PhD-Pilot-Community-1.2.1-Offline.exe`（约 365 MB，未签名）。无需安装 Python、下载模型或单独解压。首次启动会校验并展开内置文件，建议系统盘至少预留 1 GB，再次启动复用运行环境。
 2. 打开「音频与检测」，选择会议使用的耳机，测试回环，点击「预热并检测语音模型」。没有独立显卡可使用 CPU。
 3. 预热完成后，获得许可再点击「开始采集」。英文转写和语义检索可离线运行。中文翻译、资料提取和 AI 回答使用 DeepSeek，需要网络和自己的 API 密钥。
 
-离线运行文件保存在 `%LOCALAPPDATA%\PhDPilotCommunity\portable\1.2.0-*`。关闭软件后若仅删除此版本运行目录，下次启动会从 EXE 重新解压。请保留上级目录中的题库和配置。
+离线运行文件保存在 `%LOCALAPPDATA%\PhDPilotCommunity\portable\1.2.1-*`。关闭软件后若仅删除此版本运行目录，下次启动会从 EXE 重新解压。请保留上级目录中的题库和配置。
 
 ### 方式二 · 从源码运行
 

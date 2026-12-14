@@ -189,6 +189,23 @@ class Release(unittest.TestCase):
             w.stop_event=None
 
 
+    def test_author_header(self):
+        w=self.w
+        self.assertEqual(w.author.text(), 'RUI WANG, SWJTU')
+        for width in (1480, 1024):
+            w.resize(width,768)
+            self.app.processEvents()
+            self.assertTrue(w.author.isVisible())
+            self.assertGreater(w.author.width(),60)
+            self.assertLess(w.clock.geometry().right(),w.author.x())
+            self.assertLess(w.author.geometry().right(),w.mentor_btn.x())
+            scroll=w.pages.currentWidget().horizontalScrollBar()
+            with_mark=scroll.maximum()
+            w.author.hide()
+            self.app.processEvents()
+            self.assertLessEqual(with_mark,scroll.maximum())
+            w.author.show()
+
     def test_cloud_opt_in(self):
         w=self.w
         w.bank.add([('How would you organise a study?','Synthetic private answer.')])
