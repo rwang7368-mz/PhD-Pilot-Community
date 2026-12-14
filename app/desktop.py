@@ -117,7 +117,7 @@ class DeepPilot(pilot.Pilot):
         self.mentor=''
         self.mentor_share=False
         self.cfd=cfd.Library(self.ai_settings)
-        self.setWindowTitle('PhD Pilot   /   Community 1.0.1')
+        self.setWindowTitle('PhD Pilot   /   Community 1.0.2')
         self.duo=InterviewOverlay(self,icon,'duo')
         for view in (self.answer,self.ref.text,self.duo.answer):
             view.outline_jump.connect(self.jump_to_paragraph)
@@ -168,19 +168,30 @@ class DeepPilot(pilot.Pilot):
         self.clock_timer=QTimer(self)
         self.clock_timer.timeout.connect(self.tick)
         self.clock_timer.start(1000)
+        if not pilot.get_model.speech_present():
+            self.indicator.setText('缺少语音模型')
+            self.notice.setText('文字模式可用。点击「开始采集」可先下载英文语音模型，完成后需再次点击并授权。')
+            self.check.setText('缺少英文语音模型，请先点击「下载英文语音模型」。')
         self.tick()
 
     def create_floats(self):
         self.sub=InterviewOverlay(self,icon,'captions')
         self.ref=InterviewOverlay(self,icon,'reference')
 
-    def tick(self):
-        if self.stop_event and self.started is None:
+    def audio_event(self,sid,name,v):
+        if sid!=self.session:
+            return
+        super().audio_event(sid,name,v)
+        if name=='active' and self.stop_event and not self.stop_event.is_set():
             self.started=time.monotonic()
-        if not self.stop_event:
+        elif name in ('done','fault'):
             self.started=None
-        secs=int(time.monotonic()-self.started) if self.started else 0
-        self.clock.setText(('●  采集中   ' if self.started else '●  未采集   ')+f'{secs//60:02d}:{secs%60:02d}')
+        if name in ('active','done','fault'):
+            self.tick()
+
+    def tick(self):
+        secs=int(time.monotonic()-self.started) if self.started is not None else 0
+        self.clock.setText(self.indicator.text()+f'   {secs//60:02d}:{secs%60:02d}')
 
     @pilot.unobstructed_dialog
     def about_font(self):
@@ -677,7 +688,5 @@ if __name__=='__main__':
     app.setStyle('Fusion')
     app.setStyleSheet(skin(False))
     win=DeepPilot()
-    if not (core.MODELS/'base.en'/'model.bin').is_file():
-        win.notice.setText('文字模式可用 · 下载语音模型请运行 PhD-Pilot-Community.exe --models，完成后重启。' if (Path(sys.executable).parent/'python313._pth').exists() else '文字模式可用 · 语音识别需要先运行 python app/get_model.py，完成后重启。')
     win.show()
     sys.exit(app.exec())

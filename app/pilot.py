@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QFrame, QLabe
     QScrollArea, QMessageBox, QSlider, QSizePolicy, QAbstractItemView)
 
 import core
+import get_model
 import personal
 import retrieval
 from answer_reading import Passage, passages
@@ -286,6 +287,7 @@ class Pilot(QMainWindow):
     def __init__(self, root=core.ROOT):
         super().__init__()
         self.setWindowTitle('PhD Pilot   /   Community')
+        self.downloading = False
         self.testing = None
         self.session_key = ''
         self.resize(1360,910)
@@ -370,7 +372,7 @@ class Pilot(QMainWindow):
         self.paint_turn()
 
     def goto(self,j):
-        if j!=2 and self.testing:
+        if j!=2 and self.testing and not self.downloading:
             self.testing.set()
         self.pages.setCurrentIndex(j)
         if j==1:
@@ -586,7 +588,8 @@ class Pilot(QMainWindow):
         self.preheat = button('预热并检测语音模型',self.warmup,'cta')
         self.preflight_btn=button('面试前一键检测',self.preflight)
         self.preflight_btn.setToolTip('核对设备、模型、题库及 API，不采集音频。云端模式下仅查询模型列表。')
-        c.addLayout(row(self.preheat,self.preflight_btn))
+        self.install_btn=button('校验 / 下载语音模型' if get_model.speech_present() else '下载英文语音模型',self.install_model)
+        c.addLayout(row(self.install_btn,self.preheat,self.preflight_btn))
         self.glossary=QLineEdit()
         self.glossary.setMaxLength(300)
         self.glossary.setPlaceholderText('英文术语用逗号分隔，如 baseline, validation。下次采集生效。')
@@ -1107,16 +1110,39 @@ class Pilot(QMainWindow):
         async_run(task)
 
     def busy(self,flag):
-        for w in (self.preheat,self.refresh_btn,self.reset_btn,self.out,self.mic,self.mic_mode,self.cpu):
+        for w in (self.install_btn,self.preheat,self.refresh_btn,self.reset_btn,self.out,self.mic,self.mic_mode,self.cpu):
             w.setEnabled(not flag)
         self.side_stop.setVisible(flag and not self.testing)
         self.start_btn.setEnabled(not self.testing)
         self.preflight_btn.setEnabled(not flag)
         self.enable_probes(flag)
 
+    def install_model(self):
+        if self.testing or self.stop_event:
+            return
+        if not self.confirm('从 Hugging Face 下载并校验英文语音模型（约 148 MB）？已有完整文件会复用。完成后自动预热，不会开启采集。'):
+            return
+        self.downloading=True
+        self.testing=cancel=threading.Event()
+        self.busy(True)
+        self.indicator.setText('下载模型中')
+        self.notice.setText('正在连接 Hugging Face，请保持网络连接。')
+        self.check.setText(self.notice.text())
+        def run():
+            try:
+                def progress(n,total):
+                    self.events.put(('model_progress',f'校验 / 下载英文模型 · {n/1e6:.1f} / {total/1e6:.1f} MB'))
+                get_model.install_speech(progress,cancel)
+                self.events.put(('model_ready',None))
+            except Exception as exc:
+                self.events.put(('model_ready',f'语音模型下载失败（{type(exc).__name__}）。请检查 Hugging Face 连接和磁盘空间，在「音频与检测」重试。'))
+        async_run(run)
+
     def preflight(self):
         if self.stop_event is not None or self.testing:
             return
+        if not get_model.speech_present():
+            return self.install_model()
         refreshed=self.refresh()
         self.preflight_btn.setEnabled(False)
         cpu=self.cpu.isChecked()
@@ -1157,6 +1183,10 @@ class Pilot(QMainWindow):
     def warmup(self,selected=None):
         if self.stop_event is not None or self.testing:
             return
+        if not get_model.speech_present():
+            return self.install_model()
+        self.audio_failed=False
+        self.notice.setText('正在加载语音模型…')
         self.busy(True)
         self.session+=1
         sid = self.session
@@ -1170,6 +1200,7 @@ class Pilot(QMainWindow):
             self.events.put(('audio',(sid,name,value)))
         def task():
             try:
+                capturing=False
                 t = time.monotonic()
                 if not self.decoder or cpu != getattr(self,'forced',None):
                     self.decoder = speech.load_decoder(cpu)
@@ -1177,9 +1208,11 @@ class Pilot(QMainWindow):
                 send('warm',f'{self.decoder.device} · 就绪 {time.monotonic()-t:.2f} s')
                 if selected and not stop.is_set():
                     self.decoder.hotwords=terms or None
+                    capturing=True
                     speech.capture(selected,self.decoder,stop,send)
             except Exception as e:
-                send('fault',f'启动或采集异常 · {type(e).__name__}。检查设备、模型目录或尝试 CPU。')
+                hint='请刷新输出设备，检查耳机和麦克风权限。' if capturing else '请在「音频与检测」校验语音模型，或选择强制 CPU 模式。'
+                send('fault',('采集失败' if capturing else '模型加载失败')+f' · {type(e).__name__}。'+hint)
             finally:
                 send('done',None)
         async_run(task)
@@ -1188,8 +1221,13 @@ class Pilot(QMainWindow):
         if self.stop_event is not None:
             self.stop()
             return
+        if self.testing:
+            return
+        if not get_model.speech_present():
+            return self.install_model()
         if not self.out.currentData():
-            return self.warn('请先选择耳机或其他输出设备。')
+            self.goto(2)
+            return self.warn('请先连接耳机或扬声器，刷新并选择输出设备。')
         selected = [('对方',*self.out.currentData())]
         if self.mic.currentData():
             selected.append(('本人',*self.mic.currentData()))
@@ -1210,7 +1248,10 @@ class Pilot(QMainWindow):
         if name=='done':
             self.drop_draft()
             self.stop_event = None
-            self.indicator.setText('未采集')
+            if not self.audio_failed:
+                self.indicator.setText('待采集' if self.decoder else '未采集')
+                if self.notice.text().startswith('正在加载语音模型'):
+                    self.notice.setText('语音模型已就绪，点击「开始采集」并确认授权。' if self.decoder else '已取消加载。')
             self.start_btn.setText('开始采集')
             self.busy(False)
             for bar in self.bars.values():
@@ -1219,6 +1260,8 @@ class Pilot(QMainWindow):
                 self.notice.setText('已停止采集。可手动查询题库或继续练习。')
             self.paint_turn()
         elif name=='fault':
+            self.audio_failed=True
+            self.indicator.setText('采集异常')
             self.notice.setText(v)
             self.check.setText(v)
         elif self.stop_event and self.stop_event.is_set():
@@ -1579,6 +1622,23 @@ class Pilot(QMainWindow):
                 break
             if kind=='audio':
                 self.audio_event(*value)
+            elif kind=='model_progress':
+                self.check.setText(value)
+                self.notice.setText(value)
+            elif kind=='model_ready':
+                self.testing=None
+                self.downloading=False
+                self.busy(False)
+                if self.closing:
+                    continue
+                if value:
+                    self.indicator.setText('下载失败')
+                    self.check.setText(value)
+                    self.notice.setText(value)
+                else:
+                    self.install_btn.setText('校验 / 下载语音模型')
+                    self.decoder=None
+                    self.warmup()
             elif kind=='meter':
                 db,remaining = value
                 if remaining<0:

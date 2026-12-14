@@ -83,6 +83,56 @@ class Release(unittest.TestCase):
         self.assertFalse(cfd.Library(w.ai_settings).enabled)
         self.assertFalse(w.profile.entries or w.bank.rows)
 
+
+    def test_install_and_warm_only(self):
+        w=self.w
+        w.confirm=lambda *_:True
+        w.cpu.setChecked(True)
+        with patch.object(pilot.get_model,'speech_present',side_effect=[False,True]), \
+             patch.object(pilot.get_model,'install_speech') as install, \
+             patch.object(pilot.speech,'load_decoder') as decoder, \
+             patch.object(pilot.speech,'capture') as capture:
+            decoder.return_value.device='CPU'
+            w.start()
+            w.tick()
+            self.assertFalse(w.start_btn.isEnabled())
+            self.assertNotIn('采集中',w.clock.text())
+            w.pump()
+            install.assert_called_once()
+            decoder.assert_called_once_with(True)
+            capture.assert_not_called()
+            self.assertIn('待采集',w.clock.text())
+            self.assertIn('就绪',w.check.text())
+            self.assertTrue(w.start_btn.isEnabled())
+
+    def test_install_cancel_or_error(self):
+        w=self.w
+        with patch.object(pilot.get_model,'speech_present',return_value=False), \
+             patch.object(pilot.get_model,'install_speech',side_effect=OSError) as install:
+            w.confirm=lambda *_:False
+            w.start()
+            install.assert_not_called()
+            w.confirm=lambda *_:True
+            w.start()
+            w.pump()
+            self.assertIn('下载失败',w.notice.text())
+            self.assertTrue(w.install_btn.isEnabled() and w.start_btn.isEnabled())
+
+    def test_capture_clock_and_failure(self):
+        import threading
+        w=self.w
+        w.stop_event=threading.Event()
+        w.audio_failed=False
+        w.tick()
+        self.assertIsNone(w.started)
+        w.audio_event(w.session,'active','CPU')
+        self.assertIn('采集中',w.clock.text())
+        w.audio_event(w.session,'fault','设备断开')
+        w.audio_event(w.session,'done',None)
+        self.assertIn('设备断开',w.notice.text())
+        self.assertIn('采集异常',w.clock.text())
+        self.assertIsNone(w.started)
+
     def test_cloud_opt_in(self):
         w=self.w
         w.bank.add([('How would you organise a study?','Synthetic private answer.')])

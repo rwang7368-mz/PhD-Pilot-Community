@@ -62,7 +62,7 @@ class Launcher {
             if(!Environment.Is64BitOperatingSystem) throw new NotSupportedException("Windows x64 required");
             string id;
             using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("project")) id=Hash(s).Substring(0,16);
-            string dir=Path.Combine(home,"1.0.1-"+id);
+            string dir=Path.Combine(home,"1.0.2-"+id);
             using(var mutex=new Mutex(false,"Local\\PhDPilotCommunity-"+id)) {
                 try {mutex.WaitOne();} catch(AbandonedMutexException) {}
                 try {if(!Directory.Exists(dir)) Prepare(dir);} finally {mutex.ReleaseMutex();}

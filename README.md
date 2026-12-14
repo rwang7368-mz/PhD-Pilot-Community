@@ -6,7 +6,7 @@
 
 戴上耳机也能转写对方的英语。开启 DeepSeek 翻译后，可在同一浮窗里查看中英字幕和参考回答。语音识别在本机完成，中文翻译需要联网和自己的 API 密钥。
 
-[**下载 Windows x64 免安装启动器**](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/download/v1.0.1/PhD-Pilot-Community.exe) · [版本与校验值](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/tag/v1.0.1) · [快速开始](#快速开始) · [隐私说明](PRIVACY.md) · [MIT](LICENSE)
+[**下载 Windows x64 免安装启动器**](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/download/v1.0.2/PhD-Pilot-Community.exe) · [版本与校验值](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/tag/v1.0.2) · [快速开始](#快速开始) · [隐私说明](PRIVACY.md) · [MIT](LICENSE)
 
 ![实时面试主界面，展示中英字幕、会话记录及分段参考回答](docs/interview.png)
 
@@ -38,13 +38,9 @@ PhD Pilot provides real-time English transcription and optional Chinese translat
 ### 方式一 · 免安装启动器
 
 1. 从上方发行页下载 EXE。在 Windows x64 上双击运行，无需自行安装 Python。启动器未签名，运行前请核对发行页 SHA-256。首次运行会从 Python 官网和 PyPI 下载并校验约 200 MB 的运行环境。请保留控制台窗口，完成后会打开主界面。
-2. 只想体验界面时，点击「示例练习」。要识别语音，先退出程序，在 EXE 所在文件夹打开 PowerShell，运行下方命令，等待下载完成后重新双击 EXE。
-
-```powershell
-.\PhD-Pilot-Community.exe --models
-```
-
-3. 进入「音频与检测」，选择耳机并测试回环。在「DeepSeek 设置」中检测自己的密钥，切换到云端翻译模式，获得许可后开始采集。
+2. 点击「开始采集」。若显示「缺少语音模型」，确认从 Hugging Face 下载约 148 MB 英文模型。完成后自动预热，无需重启。也可以在「音频与检测」中下载或校验。
+3. 「CPU · 就绪」表示语音模型已加载，「待采集」表示设备还没开始录音。选择与会议软件相同的耳机并测试回环。再次点击「开始采集」并确认授权，看到「采集中」和计时后再播放英文语音。
+4. 需要中文时，在「DeepSeek 设置」中检测自己的密钥，切换到云端翻译模式。只想体验界面时可直接点击「示例练习」。
 
 运行环境保存在 `%LOCALAPPDATA%\PhDPilotCommunity\portable`。退出后可单独移除此目录以清理运行环境。个人资料和模型分开存放，详见[隐私说明](PRIVACY.md)。
 
@@ -81,7 +77,7 @@ py -3.12 -m venv .venv
 
 ## 语音识别和语义检索
 
-使用启动器时请用上方的 `--models`。从源码运行时，使用以下命令从 Hugging Face 获取英文语音识别模型和 MiniLM 检索模型。下载脚本按上游模型元数据核对文件大小与摘要。以后运行软件会使用本地文件。
+启动器可在界面内下载语音模型。如还需要 MiniLM 语义检索，请在 EXE 所在目录运行 `.\PhD-Pilot-Community.exe --models` 并重启。从源码运行时，使用以下命令从 Hugging Face 获取英文语音识别模型和 MiniLM 检索模型。下载脚本按上游模型元数据核对文件大小与摘要。以后运行软件会使用本地文件。
 
 ```powershell
 .\.venv\Scripts\python.exe app\get_model.py
