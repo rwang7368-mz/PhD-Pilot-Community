@@ -8,12 +8,16 @@ The [MIT license](LICENSE) for original project code does not change any third-p
 - `app/art.py` — icon paths include [Lucide](https://lucide.dev/license) and Feather-derived artwork. See [ISC and MIT notices](licenses/Lucide-LICENSE.txt).
 - The technical cards contain original practice explanations and links for further reading. Linked articles are not bundled. No font files are included. The interface uses fonts available to the operating system.
 
-## Separately installed software
+## Offline Windows bundle 1.2.0
+
+The local offline build includes the unmodified embedded CPython 3.13.17 runtime, 34 pinned wheel payloads including dynamically loaded Qt libraries, and the two models below. See LICENSE.txt, packages/*dist-info, notices/ and portable/windows.lock in the extracted directory. The dynamically linked libraries may be replaced for debugging modifications. Qt sources are at https://code.qt.io/cgit/qt/qtbase.git/tag/?h=v6.12.1 and https://code.qt.io/cgit/pyside/pyside-setup.git/tag/?h=v6.12.1. Inspect source availability and license obligations before any binary redistribution.
+
+## Legacy online launcher (through 1.1.1)
 
 The optional Windows launcher embeds project files only. It downloads Python 3.13.17 from python.org and pip plus hash-pinned wheels from PyPI on first use. See [Python licensing](https://docs.python.org/3/license.html) and [wheel hashes](portable/windows.lock). [Qt for Python](https://doc.qt.io/qtforpython-6/licenses.html) components PySide6 Essentials and Shiboken6 are installed separately. Check [Qt licensing obligations](https://www.qt.io/licensing/open-source-lgpl-obligations) for the modules and distribution method you choose. The MIT grant does not cover Qt. Audio and model dependencies may include native libraries such as FFmpeg and libsoxr with separate licensing terms. No dependency wheels or runtime DLLs are embedded in the launcher. The README logo uses the same Microsoft rocket artwork as the app icon.
 
 See [direct dependencies](requirements.txt) and the [tested Windows versions](constraints-windows-py312.txt). The version list is not a hash-locked supply-chain guarantee. Inspect the installed package notices before redistributing dependencies.
 
-## Optional downloads
+## Models (bundled offline, optional for source installations)
 
-The model installer fetches [Systran faster-whisper-base.en](https://huggingface.co/Systran/faster-whisper-base.en) and [Xenova all-MiniLM-L6-v2](https://huggingface.co/Xenova/all-MiniLM-L6-v2) separately. See the upstream model cards and applicable licenses. No weights, GPU libraries or API subscription are included.
+The model installer fetches [Systran faster-whisper-base.en](https://huggingface.co/Systran/faster-whisper-base.en) and [Xenova all-MiniLM-L6-v2](https://huggingface.co/Xenova/all-MiniLM-L6-v2) separately. See the upstream model cards and applicable licenses. No GPU driver or API subscription is included.

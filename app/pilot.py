@@ -592,6 +592,10 @@ class Pilot(QMainWindow):
         self.offline_btn=button('导入离线模型',self.offline_model)
         self.cancel_install=button('取消下载',self.cancel_download)
         self.cancel_install.hide()
+        if core.BUNDLED:
+            self.install_btn.hide()
+            self.offline_btn.hide()
+            c.addWidget(label('已内置英文语音识别和语义检索模型 · 无需下载','accent',True))
         c.addLayout(row(self.install_btn,self.offline_btn,self.cancel_install,self.preheat,self.preflight_btn))
         self.model_bar=QProgressBar()
         self.model_bar.setRange(0,1000)
@@ -1128,6 +1132,8 @@ class Pilot(QMainWindow):
         self.enable_probes(flag)
 
     def install_model(self):
+        if core.BUNDLED:
+            return self.warn('内置模型缺失，请退出后重新打开 EXE 以从内置文件恢复。')
         if self.testing or self.stop_event:
             return
         if not self.confirm('从 Hugging Face 下载并校验英文语音模型（约 148 MB）？已有完整文件会复用。完成后自动预热，不会开启采集。'):

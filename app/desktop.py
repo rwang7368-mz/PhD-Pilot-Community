@@ -118,7 +118,7 @@ class DeepPilot(pilot.Pilot):
         self.mentor=''
         self.mentor_share=False
         self.cfd=cfd.Library(self.ai_settings)
-        self.setWindowTitle('PhD Pilot   /   Community 1.1.1')
+        self.setWindowTitle('PhD Pilot   /   Community 1.2.0')
         self.duo=InterviewOverlay(self,icon,'duo')
         for view in (self.answer,self.ref.text,self.duo.answer):
             view.outline_jump.connect(self.jump_to_paragraph)
@@ -173,7 +173,7 @@ class DeepPilot(pilot.Pilot):
         self.clock_timer=QTimer(self)
         self.clock_timer.timeout.connect(self.tick)
         self.clock_timer.start(1000)
-        if not pilot.get_model.speech_present():
+        if not core.BUNDLED and not pilot.get_model.speech_present():
             self.indicator.setText('缺少语音模型')
             self.notice.setText('文字模式可用。点击「开始采集」可先下载英文语音模型，完成后需再次点击并授权。')
             self.check.setText('缺少英文语音模型，请先点击「下载英文语音模型」。')
@@ -185,7 +185,7 @@ class DeepPilot(pilot.Pilot):
 
     def open_guide(self,startup=False):
         if self.guide is None:
-            self.guide=Guide(self,icon,'首次点击「下载英文语音模型」并确认，约 148 MB。完成后自动预热。显卡异常时可勾选强制 CPU 模式。')
+            self.guide=Guide(self,icon,'英文语音模型和语义检索模型已内置。点击「预热并检测语音模型」，显卡异常时可勾选强制 CPU 模式。' if core.BUNDLED else '首次点击「下载英文语音模型」并确认，约 148 MB。完成后自动预热。显卡异常时可勾选强制 CPU 模式。')
         if not self.guide.isVisible():
             self.guide.select(0)
             self.guide.skip.setText('跳过本次' if startup else '关闭')

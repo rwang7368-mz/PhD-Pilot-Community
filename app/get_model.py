@@ -7,7 +7,7 @@ import time
 from http.client import IncompleteRead
 from urllib.request import urlopen
 
-from core import ROOT
+from core import ROOT, MODELS, BUNDLED
 REPO = 'Systran/faster-whisper-base.en'
 
 
@@ -23,7 +23,7 @@ SPEECH_FILES = {
 
 
 def speech_present():
-    folder = ROOT / 'models' / 'base.en'
+    folder = (MODELS if BUNDLED else ROOT / 'models') / 'base.en'
     try:
         return all((folder / n).stat().st_size == size for n, (size, _) in SPEECH_FILES.items())
     except OSError:
@@ -41,7 +41,7 @@ def import_speech(archive, report, cancel, status):
     """Read only the four expected files. Check the entire set before replacing any file."""
     from tempfile import TemporaryDirectory
     from zipfile import ZipFile
-    folder = ROOT / 'models' / 'base.en'
+    folder = (MODELS if BUNDLED else ROOT / 'models') / 'base.en'
     folder.mkdir(parents=True, exist_ok=True)
     total = sum(size for size, _ in SPEECH_FILES.values())
     done = 0
@@ -73,7 +73,7 @@ def install_speech(report, cancel, status=lambda text: None):
     from urllib.request import Request
     from urllib.error import HTTPError
     from http.client import HTTPException
-    folder = ROOT / 'models' / 'base.en'
+    folder = (MODELS if BUNDLED else ROOT / 'models') / 'base.en'
     folder.mkdir(parents=True, exist_ok=True)
     total = sum(size for size, _ in SPEECH_FILES.values())
     done = 0

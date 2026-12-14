@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from core import MODELS
+from core import MODELS, ROOT
 
 _dlls = []
 
@@ -15,7 +15,7 @@ _dlls = []
 def cuda_paths():
     if _dlls:
         return
-    for path in (MODELS/'cuda'/'nvidia').glob('*/bin'):
+    for path in (ROOT/'models'/'cuda'/'nvidia').glob('*/bin'):
         _dlls.append(os.add_dll_directory(str(path)))
         os.environ['PATH'] = str(path)+os.pathsep+os.environ['PATH']
 

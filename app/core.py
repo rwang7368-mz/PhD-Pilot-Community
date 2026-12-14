@@ -14,7 +14,9 @@ import numpy as np
 
 import os
 ROOT = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "PhDPilotCommunity"
-MODELS = ROOT / 'models'
+RUNTIME = Path(__file__).resolve().parent.parent
+BUNDLED = (RUNTIME / 'offline.marker').is_file() and RUNTIME == Path(sys.executable).resolve().parent
+MODELS = (RUNTIME if BUNDLED else ROOT) / 'models'
 CREDENTIAL = 'PhD Pilot Community / DeepSeek'
 HOST = 'https://api.deepseek.com'
 
