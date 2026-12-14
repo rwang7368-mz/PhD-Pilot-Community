@@ -1,4 +1,4 @@
-﻿// MIT. Single-file offline Windows x64 launcher.
+﻿// MIT. Single-file portable Windows x64 launcher.
 using System;
 using System.IO;
 using System.IO.Compression;
@@ -36,7 +36,7 @@ class Launcher {
             var label=new Label{Left=20,Top=24,Width=395,Height=34,Text="正在校验内置运行环境和模型，无需联网…"};
             if(!silent) {
                 Application.EnableVisualStyles();
-                window=new Form{Text="PhD Pilot   /   离线版",StartPosition=FormStartPosition.CenterScreen,
+                window=new Form{Text="PhD Pilot   /   免安装完整版",StartPosition=FormStartPosition.CenterScreen,
                     ClientSize=new Size(430,106),ControlBox=false,FormBorderStyle=FormBorderStyle.FixedDialog,
                     BackColor=Color.FromArgb(23,23,32),ForeColor=Color.White,Font=new Font("Microsoft YaHei UI",10)};
                 window.Controls.Add(label);
@@ -83,7 +83,7 @@ class Launcher {
             if(!Environment.Is64BitOperatingSystem) throw new NotSupportedException("Windows x64 required");
             string id;
             using(var s=Resource("project")) id=Hash(s).Substring(0,10)+Bundle.Sha.Substring(0,6);
-            string dir=Path.Combine(home,"1.2.1-"+id);
+            string dir=Path.Combine(home,"1.2.2-"+id);
             using(var mutex=new Mutex(false,"Local\\PhDPilotCommunity-"+id)) {
                 try {mutex.WaitOne();} catch(AbandonedMutexException) {}
                 try {

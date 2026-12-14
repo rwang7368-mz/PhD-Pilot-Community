@@ -145,7 +145,7 @@ class DeepPilot(pilot.Pilot):
         self.mentor=''
         self.mentor_share=False
         self.cfd=cfd.Library(self.ai_settings)
-        self.setWindowTitle('PhD Pilot   /   Community 1.2.1')
+        self.setWindowTitle('PhD Pilot   /   Community 1.2.2' + ('   ·   免安装完整版' if core.BUNDLED else ''))
         self.duo=InterviewOverlay(self,icon,'duo')
         for view in (self.answer,self.ref.text,self.duo.answer):
             view.outline_jump.connect(self.jump_to_paragraph)

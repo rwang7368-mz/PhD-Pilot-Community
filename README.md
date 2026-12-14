@@ -4,11 +4,11 @@
 
 **在 Windows 上进行英文面试实时翻译程序。**
 
-戴上耳机也能转写对方的英语。开启 DeepSeek 翻译后，可在同一浮窗里查看中英字幕和参考回答。语音识别在本机完成，中文翻译需要联网和自己的 API 密钥。
+双击 EXE 即可使用，无需安装 Python 或另下模型。英文转写、题库和语义检索可在本机离线使用。**支持联网接入 DeepSeek API**，配置自己的密钥后即可使用中文翻译、资料提取和 AI 参考回答。
 
-**1.2.1 离线版** · Windows x64 · 单文件 EXE · 内置 Python、运行依赖、英文语音识别和 MiniLM 语义检索
+**1.2.2 免安装完整版** · Windows x64 · 单文件 EXE · 内置 Python、运行依赖、英文语音识别和 MiniLM 语义检索
 
-[**下载 Windows 离线 EXE**](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/download/v1.2.1/PhD-Pilot-Community-1.2.1-Offline.exe) · [让 AI 下载整个项目](#让-ai-下载整个项目) · [使用引导](#使用引导) · [快速开始](#快速开始) · [隐私说明](PRIVACY.md) · [MIT](LICENSE)
+[**下载 Windows 免安装完整版 EXE**](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/download/v1.2.2/PhD-Pilot-Community-1.2.2-Portable.exe) · [让 AI 下载整个项目](#让-ai-下载整个项目) · [使用引导](#使用引导) · [快速开始](#快速开始) · [隐私说明](PRIVACY.md) · [MIT](LICENSE)
 
 ![实时面试主界面，展示中英字幕、会话记录及分段参考回答](docs/interview.png)
 
@@ -29,22 +29,22 @@ PhD Pilot provides real-time English transcription and optional Chinese translat
 
 | 想做什么 | 需要准备什么 |
 | --- | --- |
-| 整理问答、合并相似题、检索关键词、练习示例 | 离线版直接打开 |
-| 转写耳机里的英文、按语义查找相似问题 | 离线版已内置两个模型 |
+| 整理问答、合并相似题、检索关键词、练习示例 | 免安装完整版直接打开 |
+| 转写耳机里的英文、按语义查找相似问题 | 免安装完整版已内置两个模型 |
 | 查看中文翻译、提取材料信息、生成参考回答 | 自备 DeepSeek API 密钥，按需开启相应功能 |
 
-离线版不含个人资料或 API 密钥。首次启动为本地模式。请只在获得参与方许可、且符合面试或会议规则时使用录音、转写和 AI 辅助功能。
+免安装完整版不含个人资料或 API 密钥。首次启动为本地模式。请只在获得参与方许可、且符合面试或会议规则时使用录音、转写和 AI 辅助功能。
 
 ## 让 AI 下载整个项目
 
-将下面的提示词复制给能联网、操作本机文件的 AI 助手。它会同时下载完整源码和对应的 Windows 离线程序。只想使用软件时，可以直接点击页首的 EXE 链接。
+将下面的提示词复制给能联网、操作本机文件的 AI 助手。它会同时下载完整源码和对应的 Windows 免安装完整版。只想使用软件时，可以直接点击页首的 EXE 链接。
 
 ```text
-请帮我把 PhD Pilot Community 的完整 Git 仓库和最新稳定版 Windows x64 离线 EXE 下载到本机。
+请帮我把 PhD Pilot Community 的完整 Git 仓库和最新稳定版本的 Windows x64 免安装完整版 EXE 下载到本机。
 
 1. 在系统下载目录下新建 PhD-Pilot 文件夹，若已存在就使用新的带序号目录，不覆盖已有文件。
 2. 从 https://github.com/rwang7368-mz/PhD-Pilot-Community.git 执行完整的 git clone --recurse-submodules，保存到 source 子目录。保留 .git、分支历史、标签和隐藏文件，不要浅克隆。若没有 Git，请先说明并征求我的同意再安装。
-3. 在 https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/latest 确认最新稳定版本，把该版本的 PhD-Pilot-Community-版本号-Offline.exe 和同名 .sha256 文件下载到 release 子目录。不要只下载 Source code.zip。运行依赖、英文语音模型和语义检索模型已内置，无需另下旧版模型包。
+3. 在 https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/latest 确认最新稳定版本，把该版本的 PhD-Pilot-Community-版本号-Portable.exe 和同名 .sha256 文件下载到 release 子目录。不要只下载 Source code.zip。运行依赖、英文语音模型和语义检索模型已内置，无需另下旧版模型包。
 4. 计算 EXE 的 SHA-256，和发布页校验文件比对。确认源码中能找到该版本标签，检查 README.md、LICENSE、app、tests 和 portable 是否齐全。若校验失败或附件缺失，请明确报告，不要运行文件。
 5. 用中文告诉我源码与 EXE 的完整路径、版本号、校验结果和启动方法。只下载并核验，不自动运行程序、不读取个人资料、不配置 API 密钥。
 ```
@@ -65,13 +65,13 @@ PhD Pilot provides real-time English transcription and optional Chinese translat
 
 ## 快速开始
 
-### 方式一 · 单文件离线版
+### 方式一 · 单文件免安装完整版
 
-1. 在 Windows 10/11 x64 上打开 `PhD-Pilot-Community-1.2.1-Offline.exe`（约 365 MB，未签名）。无需安装 Python、下载模型或单独解压。首次启动会校验并展开内置文件，建议系统盘至少预留 1 GB，再次启动复用运行环境。
+1. 在 Windows 10/11 x64 上打开 `PhD-Pilot-Community-1.2.2-Portable.exe`（约 365 MB，未签名）。无需安装 Python、下载模型或单独解压。首次启动会校验并展开内置文件，建议系统盘至少预留 1 GB，再次启动复用运行环境。
 2. 打开「音频与检测」，选择会议使用的耳机，测试回环，点击「预热并检测语音模型」。没有独立显卡可使用 CPU。
 3. 预热完成后，获得许可再点击「开始采集」。英文转写和语义检索可离线运行。中文翻译、资料提取和 AI 回答使用 DeepSeek，需要网络和自己的 API 密钥。
 
-离线运行文件保存在 `%LOCALAPPDATA%\PhDPilotCommunity\portable\1.2.1-*`。关闭软件后若仅删除此版本运行目录，下次启动会从 EXE 重新解压。请保留上级目录中的题库和配置。
+运行文件保存在 `%LOCALAPPDATA%\PhDPilotCommunity\portable\1.2.2-*`。关闭软件后若仅删除此版本运行目录，下次启动会从 EXE 重新解压。请保留上级目录中的题库和配置。
 
 ### 方式二 · 从源码运行
 
@@ -106,7 +106,7 @@ py -3.12 -m venv .venv
 
 ## 语音识别和语义检索
 
-**离线 EXE 已内置两个模型，请跳过此下载步骤。** 从源码运行时，使用以下命令从 Hugging Face 获取英文语音识别模型和 MiniLM 检索模型。下载脚本按上游模型元数据核对文件大小与摘要。以后运行软件会使用本地文件。
+**免安装完整版 EXE 已内置两个模型，请跳过此下载步骤。** 从源码运行时，使用以下命令从 Hugging Face 获取英文语音识别模型和 MiniLM 检索模型。下载脚本按上游模型元数据核对文件大小与摘要。以后运行软件会使用本地文件。
 
 ```powershell
 .\.venv\Scripts\python.exe app\get_model.py
@@ -134,7 +134,9 @@ py -3.12 -m venv .venv
 
 ## 可选云端功能
 
-在 DeepSeek 设置中填写自己的 API 密钥。建议先选「仅本次使用」。检测连接会查询模型列表，具体可用模型以账户返回为准。启用云端模式需要确认，并可能产生费用。个人资料共享、问答共享、自动回答、片段预译和专业库共享默认关闭。详情见 [隐私说明](PRIVACY.md)。
+进入「DeepSeek 设置」填写密钥并检测连接，再回到「实时面试」，在右上角选择「云端翻译」或「云端翻译 + 题库 + AI」。
+
+建议先选「仅本次使用」。检测连接会查询模型列表，具体可用模型以账户返回为准。启用云端模式需要确认，并可能产生费用。个人资料共享、问答共享、自动回答、片段预译和专业库共享默认关闭。详情见 [隐私说明](PRIVACY.md)。
 
 「查看依据」可检查生成回答时附带的参考内容。模型可能生成不准确的陈述，请自行核对数字、术语、个人贡献和引用。部分 CFD 表述有本地规则修订，不能替代学术审核。
 
@@ -146,7 +148,7 @@ py -3.12 -m venv .venv
 
 ## 开发与测试
 
-要构建离线版，需要另行准备 portable/bundle.py 指定的 Windows 嵌入版 Python、哈希匹配的依赖轮子、模型和许可文件。源码不包含这些构建输入。请在 Windows x64 上克隆仓库，使用带有 .NET Framework 4.8 编译器的 PowerShell 运行 `./portable/build.ps1 -Inputs <输入目录>`。脚本通过 Git 打包 HEAD 中的应用文件，输出到 `dist/`。运行 `./dist/PhD-Pilot-Community-Offline.exe --check` 可准备运行环境。
+要构建免安装完整版，需要另行准备 portable/bundle.py 指定的 Windows 嵌入版 Python、哈希匹配的依赖轮子、模型和许可文件。源码不包含这些构建输入。请在 Windows x64 上克隆仓库，使用带有 .NET Framework 4.8 编译器的 PowerShell 运行 `./portable/build.ps1 -Inputs <输入目录>`。脚本通过 Git 打包 HEAD 中的应用文件，输出到 `dist/`。运行 `./dist/PhD-Pilot-Community-Portable.exe --check` 可准备运行环境。
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip check
