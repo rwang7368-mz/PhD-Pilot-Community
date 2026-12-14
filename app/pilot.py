@@ -589,7 +589,17 @@ class Pilot(QMainWindow):
         self.preflight_btn=button('面试前一键检测',self.preflight)
         self.preflight_btn.setToolTip('核对设备、模型、题库及 API，不采集音频。云端模式下仅查询模型列表。')
         self.install_btn=button('校验 / 下载语音模型' if get_model.speech_present() else '下载英文语音模型',self.install_model)
-        c.addLayout(row(self.install_btn,self.preheat,self.preflight_btn))
+        self.offline_btn=button('导入离线模型',self.offline_model)
+        self.cancel_install=button('取消下载',self.cancel_download)
+        self.cancel_install.hide()
+        c.addLayout(row(self.install_btn,self.offline_btn,self.cancel_install,self.preheat,self.preflight_btn))
+        self.model_bar=QProgressBar()
+        self.model_bar.setRange(0,1000)
+        self.model_bar.hide()
+        c.addWidget(self.model_bar)
+        self.model_timer=QTimer(self)
+        self.model_timer.setInterval(1000)
+        self.model_timer.timeout.connect(self.model_message)
         self.glossary=QLineEdit()
         self.glossary.setMaxLength(300)
         self.glossary.setPlaceholderText('英文术语用逗号分隔，如 baseline, validation。下次采集生效。')
@@ -1110,7 +1120,7 @@ class Pilot(QMainWindow):
         async_run(task)
 
     def busy(self,flag):
-        for w in (self.install_btn,self.preheat,self.refresh_btn,self.reset_btn,self.out,self.mic,self.mic_mode,self.cpu):
+        for w in (self.install_btn,self.offline_btn,self.preheat,self.refresh_btn,self.reset_btn,self.out,self.mic,self.mic_mode,self.cpu):
             w.setEnabled(not flag)
         self.side_stop.setVisible(flag and not self.testing)
         self.start_btn.setEnabled(not self.testing)
@@ -1122,20 +1132,65 @@ class Pilot(QMainWindow):
             return
         if not self.confirm('从 Hugging Face 下载并校验英文语音模型（约 148 MB）？已有完整文件会复用。完成后自动预热，不会开启采集。'):
             return
+        self.prepare_model()
+
+    @unobstructed_dialog
+    def offline_model(self):
+        if self.testing or self.stop_event:
+            return
+        path,_=QFileDialog.getOpenFileName(self,'选择包含 base.en 文件夹的模型包','','英文语音模型 (*.zip)')
+        if path:
+            self.prepare_model(path)
+
+    def cancel_download(self):
+        if self.downloading:
+            self.testing.set()
+            self.cancel_install.setEnabled(False)
+            self.model_message()
+
+    def model_message(self):
+        if not self.downloading:
+            return
+        wait=int(time.monotonic()-self.model_activity)
+        text=self.model_phase+' · '+self.model_amount
+        if self.testing.is_set():
+            text='正在取消，等待当前网络请求结束…'
+        elif wait>=3:
+            text+=f' · 已等待 {wait} 秒'
+        self.notice.setText(text)
+        self.check.setText(text)
+
+    def prepare_model(self,path=None):
         self.downloading=True
         self.testing=cancel=threading.Event()
         self.busy(True)
-        self.indicator.setText('下载模型中')
-        self.notice.setText('正在连接 Hugging Face，请保持网络连接。')
-        self.check.setText(self.notice.text())
+        self.cancel_install.setText('取消导入' if path else '取消下载')
+        self.cancel_install.setEnabled(True)
+        self.cancel_install.show()
+        self.offline_btn.hide()
+        self.model_bar.setValue(0)
+        self.model_bar.show()
+        self.indicator.setText('导入模型中' if path else '下载模型中')
+        self.model_phase='正在打开离线包' if path else '正在连接 Hugging Face'
+        self.model_activity=time.monotonic()
+        self.model_amount='准备中'
+        self.model_message()
+        self.model_timer.start()
         def run():
             try:
                 def progress(n,total):
-                    self.events.put(('model_progress',f'校验 / 下载英文模型 · {n/1e6:.1f} / {total/1e6:.1f} MB'))
-                get_model.install_speech(progress,cancel)
+                    amount=f'{n/1024:.1f} KB' if n<1000000 else f'{n/1e6:.2f} MB'
+                    self.events.put(('model_progress',(int(n*1000/total),f'{amount} / {total/1e6:.2f} MB')))
+                def status(text):
+                    self.events.put(('model_phase',text))
+                if path:
+                    get_model.import_speech(path,progress,cancel,status)
+                else:
+                    get_model.install_speech(progress,cancel,status)
                 self.events.put(('model_ready',None))
             except Exception as exc:
-                self.events.put(('model_ready',f'语音模型下载失败（{type(exc).__name__}）。请检查 Hugging Face 连接和磁盘空间，在「音频与检测」重试。'))
+                hint='离线导入失败，请选择完整的 base.en 模型 ZIP。' if path else '语音模型下载失败。请检查网络和磁盘空间，重试续传或选择「导入离线模型」。'
+                self.events.put(('model_ready',f'{hint}（{type(exc).__name__}）'))
         async_run(run)
 
     def preflight(self):
@@ -1622,17 +1677,31 @@ class Pilot(QMainWindow):
                 break
             if kind=='audio':
                 self.audio_event(*value)
-            elif kind=='model_progress':
-                self.check.setText(value)
-                self.notice.setText(value)
+            elif kind in ('model_progress','model_phase'):
+                self.model_activity=time.monotonic()
+                if kind=='model_progress':
+                    pos,self.model_amount=value
+                    self.model_bar.setValue(pos)
+                else:
+                    self.model_phase=value
+                self.model_message()
             elif kind=='model_ready':
+                cancelled=self.testing.is_set()
+                self.model_timer.stop()
+                self.model_bar.hide()
+                self.cancel_install.hide()
+                self.offline_btn.show()
                 self.testing=None
                 self.downloading=False
                 self.busy(False)
                 if self.closing:
                     continue
-                if value:
-                    self.indicator.setText('下载失败')
+                if cancelled:
+                    self.indicator.setText('已取消')
+                    self.notice.setText('已取消。重新下载时将尝试从断点继续。')
+                    self.check.setText(self.notice.text())
+                elif value:
+                    self.indicator.setText('模型准备失败')
                     self.check.setText(value)
                     self.notice.setText(value)
                 else:

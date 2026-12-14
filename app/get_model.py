@@ -30,54 +30,127 @@ def speech_present():
         return False
 
 
-def install_speech(report, cancel):
-    from tempfile import NamedTemporaryFile
+def valid_file(path, size, expected):
+    if not path.is_file() or path.stat().st_size != size:
+        return False
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest() == expected
+
+
+def import_speech(archive, report, cancel, status):
+    """Read only the four expected files. Check the entire set before replacing any file."""
+    from tempfile import TemporaryDirectory
+    from zipfile import ZipFile
     folder = ROOT / 'models' / 'base.en'
     folder.mkdir(parents=True, exist_ok=True)
     total = sum(size for size, _ in SPEECH_FILES.values())
     done = 0
-    for name, (size, expected) in SPEECH_FILES.items():
+    with ZipFile(archive) as z, TemporaryDirectory(dir=folder) as staging:
+        for name, (size, digest) in SPEECH_FILES.items():
+            status('离线校验 · ' + name)
+            info = z.getinfo('base.en/' + name)
+            if info.file_size != size:
+                raise ValueError(name)
+            tmp = Path(staging) / name
+            with z.open(info) as src, tmp.open('wb') as out:
+                while chunk := src.read(512 * 1024):
+                    if cancel.is_set():
+                        return
+                    out.write(chunk)
+                    done += len(chunk)
+                    report(done, total)
+            if not valid_file(tmp, size, digest):
+                raise ValueError(name)
+        if cancel.is_set():
+            return
+        for name, (size, digest) in SPEECH_FILES.items():
+            dest = folder / name
+            if not valid_file(dest, size, digest):
+                (Path(staging) / name).replace(dest)
+
+
+def install_speech(report, cancel, status=lambda text: None):
+    from urllib.request import Request
+    from urllib.error import HTTPError
+    from http.client import HTTPException
+    folder = ROOT / 'models' / 'base.en'
+    folder.mkdir(parents=True, exist_ok=True)
+    total = sum(size for size, _ in SPEECH_FILES.values())
+    done = 0
+    for index, (name, (size, expected)) in enumerate(SPEECH_FILES.items(), 1):
         if cancel.is_set():
             return
         dest = folder / name
-        if dest.is_file() and dest.stat().st_size == size:
-            with dest.open('rb') as current:
-                if hashlib.file_digest(current, 'sha256').hexdigest() == expected:
-                    done += size
-                    report(done, total)
-                    continue
+        stage = f'{index}/{len(SPEECH_FILES)} · {name}'
+        status(stage + ' · 检查本地文件')
+        if valid_file(dest, size, expected):
+            done += size
+            report(done, total)
+            continue
         url = f'https://huggingface.co/{REPO}/resolve/{REVISION}/{name}'
+        tmp = folder / (name + '.part')
         for attempt in range(3):
             if cancel.is_set():
                 return
-            tmp = None
-            try:
-                digest = hashlib.sha256()
+            count = tmp.stat().st_size if tmp.is_file() else 0
+            if count >= size:
+                if valid_file(tmp, size, expected):
+                    tmp.replace(dest)
+                    break
+                tmp.unlink()
                 count = 0
-                with urlopen(url + ('?download=true' if attempt == 1 else ''), timeout=45) as src:
-                    with NamedTemporaryFile(dir=folder, delete=False, suffix='.part') as out:
-                        tmp = Path(out.name)
-                        while chunk := src.read(512 * 1024):
-                            if cancel.is_set():
-                                return
+            status(f'{stage} · 正在连接 Hugging Face（{attempt+1}/3）')
+            headers = {'Range': f'bytes={count}-'} if count else {}
+            request = Request(url + ('?download=true' if attempt == 1 else ''), headers=headers)
+            try:
+                with urlopen(request, timeout=15) as src:
+                    if src.status == 206:
+                        span = src.headers.get('Content-Range', '')
+                        if not span.startswith(f'bytes {count}-') or not span.endswith(f'/{size}'):
+                            raise OSError('Invalid range')
+                    elif src.status == 200:
+                        count = 0
+                    else:
+                        raise OSError('Invalid response')
+                    status(stage + (' · 断点续传' if count else ' · 下载中'))
+                    if cancel.is_set():
+                        return
+                    with tmp.open('ab' if count else 'wb') as out:
+                        last = 0
+                        while not cancel.is_set():
+                            chunk = src.read1(64 * 1024)
+                            if not chunk:
+                                break
                             count += len(chunk)
                             if count > size:
                                 raise OSError('Unexpected model size')
-                            digest.update(chunk)
                             out.write(chunk)
-                            report(done + count, total)
-                if count != size or digest.hexdigest() != expected:
+                            now = time.monotonic()
+                            if now-last >= 0.25 or count == size:
+                                report(done + count, total)
+                                last = now
+                if cancel.is_set():
+                    return
+                if count != size:
+                    raise OSError('Incomplete download')
+                status(stage + ' · 正在核对 SHA-256')
+                if not valid_file(tmp, size, expected):
+                    tmp.unlink()
                     raise OSError('Model checksum mismatch')
                 tmp.replace(dest)
-                done += size
                 break
-            except (OSError, IncompleteRead):
+            except (OSError, HTTPException) as exc:
+                if cancel.is_set():
+                    return
+                if isinstance(exc, HTTPError) and exc.code == 416:
+                    tmp.unlink(missing_ok=True)
                 if attempt == 2:
                     raise
+                status(f'{stage} · 连接或校验失败，正在重试（{attempt+2}/3）')
                 cancel.wait(1)
-            finally:
-                if tmp:
-                    tmp.unlink(missing_ok=True)
+        done += size
+        report(done, total)
+
 
 
 def download(repo=REPO, folder='base.en', names=('config.json','tokenizer.json','vocabulary.txt','model.bin')):
