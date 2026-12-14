@@ -6,7 +6,7 @@
 
 戴上耳机也能转写对方的英语。开启 DeepSeek 翻译后，可在同一浮窗里查看中英字幕和参考回答。语音识别在本机完成，中文翻译需要联网和自己的 API 密钥。
 
-[**下载 Windows x64 免安装启动器**](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/download/v1.1.0/PhD-Pilot-Community.exe) · [版本与校验值](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/tag/v1.1.0) · [使用引导](#使用引导) · [快速开始](#快速开始) · [隐私说明](PRIVACY.md) · [MIT](LICENSE)
+[**下载 Windows x64 免安装启动器**](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/download/v1.1.1/PhD-Pilot-Community.exe) · [英文语音模型 ZIP](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/download/v1.1.1/PhD-Pilot-English-base.en.zip) · [版本与校验值](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/tag/v1.1.1) · [使用引导](#使用引导) · [快速开始](#快速开始) · [隐私说明](PRIVACY.md) · [MIT](LICENSE)
 
 ![实时面试主界面，展示中英字幕、会话记录及分段参考回答](docs/interview.png)
 
@@ -31,7 +31,7 @@ PhD Pilot provides real-time English transcription and optional Chinese translat
 | 转写耳机里的英文、按语义查找相似问题 | 下载本地模型 |
 | 查看中文翻译、提取材料信息、生成参考回答 | 自备 DeepSeek API 密钥，按需开启相应功能 |
 
-发布包不含预装模型、个人资料或 API 密钥。首次启动为本地模式。请只在获得参与方许可、且符合面试或会议规则时使用录音、转写和 AI 辅助功能。
+启动器不含预装模型、个人资料或 API 密钥。首次启动为本地模式。请只在获得参与方许可、且符合面试或会议规则时使用录音、转写和 AI 辅助功能。
 
 ## 使用引导
 
@@ -100,6 +100,8 @@ py -3.12 -m venv .venv
 重启后，进入「音频与检测」，选择与会议软件相同的输出设备，先测试回环。本人麦克风可关闭。若显卡环境不兼容请选择 CPU 模式。单击开始采集后需确认授权。系统回环可能包含通知声和其他应用的声音。
 
 ### 模型下载较慢时
+
+遇到 `URLError` 或进度长时间停在 0 MB 时，可以先取消下载，再[从 GitHub 下载英文模型 ZIP](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/download/v1.1.1/PhD-Pilot-English-base.en.zip)。在 1.1.1 的「音频与检测」中点击「导入离线模型」，直接选择 ZIP，无需解压。校验成功后自动预热，看到「待采集」后再点击「开始采集」。旧版没有此按钮，请先更新启动器。
 
 从 1.1.1 开始，「音频与检测」会显示当前文件、已接收数据量和等待时间。取消后可重试，服务器支持时会从断点继续。下载完成后程序会核对 SHA-256。
 
