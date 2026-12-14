@@ -1,12 +1,29 @@
+<p align="center"><img src="docs/rocket.png" width="88" alt="PhD Pilot 启航火箭"></p>
+
 # PhD Pilot Community
 
-**在 Windows 上练习英文科研面试。** 把个人经历、常见问答和专业知识分开管理，在模拟面试中查看双语字幕、练习口头回答，再核对回答依据。
+**在 Windows 上进行英文面试实时翻译程序。**
 
-Windows x64 · Python 3.12 · 中文界面 · [MIT](LICENSE)
+戴上耳机也能转写对方的英语。开启 DeepSeek 翻译后，可在同一浮窗里查看中英字幕和参考回答。语音识别在本机完成，中文翻译需要联网和自己的 API 密钥。
 
-[快速开始](#快速开始) · [第一次练习](#第一次练习) · [音频设置](#语音识别和语义检索) · [隐私说明](PRIVACY.md) · [扩展专业库](examples/README.md)
+[**下载 Windows x64 免安装启动器**](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/download/v1.0.1/PhD-Pilot-Community.exe) · [版本与校验值](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/tag/v1.0.1) · [快速开始](#快速开始) · [隐私说明](PRIVACY.md) · [MIT](LICENSE)
 
-PhD Pilot is a Windows app for practicing academic interviews in English. Start with local Q&A and subject cards, add offline English transcription, or opt in to DeepSeek for translation and answer drafts. The interface is in Chinese.
+![实时面试主界面，展示中英字幕、会话记录及分段参考回答](docs/interview.png)
+
+PhD Pilot provides real-time English transcription and optional Chinese translation for interviews on Windows. Speech recognition runs locally. Translation and AI answer drafts require your own DeepSeek API key.
+
+<details>
+<summary>查看 9 秒动态演示与字幕浮窗</summary>
+
+下图使用内置示例逐题切换，展示问题、译文、回答和历史记录。播放节奏不代表实际识别或 API 响应速度。
+
+![三个内置问题依次切换](docs/demo.gif)
+
+按 **Alt+B** 切换「字幕 + 回答」浮窗。拖动透明度滑块可调整背景，保留上文便于回看。
+
+![字幕与回答合并浮窗](docs/overlay.png)
+
+</details>
 
 | 想做什么 | 需要准备什么 |
 | --- | --- |
@@ -14,9 +31,24 @@ PhD Pilot is a Windows app for practicing academic interviews in English. Start 
 | 转写耳机里的英文、按语义查找相似问题 | 下载本地模型 |
 | 查看中文翻译、提取材料信息、生成参考回答 | 自备 DeepSeek API 密钥，按需开启相应功能 |
 
-本仓库发布源代码，不提供预装模型、个人资料、API 密钥或 Windows 安装程序。首次启动为本地模式。请只在获得参与方许可、且符合面试或会议规则时使用录音、转写和 AI 辅助功能。
+发布包不含预装模型、个人资料或 API 密钥。首次启动为本地模式。请只在获得参与方许可、且符合面试或会议规则时使用录音、转写和 AI 辅助功能。
 
 ## 快速开始
+
+### 方式一 · 免安装启动器
+
+1. 从上方发行页下载 EXE。在 Windows x64 上双击运行，无需自行安装 Python。启动器未签名，运行前请核对发行页 SHA-256。首次运行会从 Python 官网和 PyPI 下载并校验约 200 MB 的运行环境。请保留控制台窗口，完成后会打开主界面。
+2. 只想体验界面时，点击「示例练习」。要识别语音，先退出程序，在 EXE 所在文件夹打开 PowerShell，运行下方命令，等待下载完成后重新双击 EXE。
+
+```powershell
+.\PhD-Pilot-Community.exe --models
+```
+
+3. 进入「音频与检测」，选择耳机并测试回环。在「DeepSeek 设置」中检测自己的密钥，切换到云端翻译模式，获得许可后开始采集。
+
+运行环境保存在 `%LOCALAPPDATA%\PhDPilotCommunity\portable`。退出后可单独移除此目录以清理运行环境。个人资料和模型分开存放，详见[隐私说明](PRIVACY.md)。
+
+### 方式二 · 从源码运行
 
 推荐 Windows x64、Python 3.12 和 PowerShell。解压后进入包含本文件的项目根目录。以下命令不需要激活虚拟环境。
 
@@ -49,7 +81,7 @@ py -3.12 -m venv .venv
 
 ## 语音识别和语义检索
 
-运行以下命令从 Hugging Face 获取英文语音识别模型和 MiniLM 检索模型。下载脚本按上游模型元数据核对文件大小与摘要。以后运行软件会使用本地文件。
+使用启动器时请用上方的 `--models`。从源码运行时，使用以下命令从 Hugging Face 获取英文语音识别模型和 MiniLM 检索模型。下载脚本按上游模型元数据核对文件大小与摘要。以后运行软件会使用本地文件。
 
 ```powershell
 .\.venv\Scripts\python.exe app\get_model.py
@@ -80,6 +112,8 @@ py -3.12 -m venv .venv
 云端翻译会发送英文文本。资料提取需另行确认，会发送所选材料的正文。上传前请移除不需处理的个人信息和未公开数据。详见[联网行为与清理方法](PRIVACY.md)。
 
 ## 开发与测试
+
+要构建启动器，请在 Windows x64 上克隆仓库，使用带有 .NET Framework 4.8 编译器的 PowerShell 运行 `./portable/build.ps1`。脚本通过 Git 打包 HEAD 中的应用文件，输出到 `dist/`。运行 `./dist/PhD-Pilot-Community.exe --check` 可准备运行环境。
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip check

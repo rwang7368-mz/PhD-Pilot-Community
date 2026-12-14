@@ -117,7 +117,7 @@ class DeepPilot(pilot.Pilot):
         self.mentor=''
         self.mentor_share=False
         self.cfd=cfd.Library(self.ai_settings)
-        self.setWindowTitle('PhD Pilot   /   Community 1.0.0')
+        self.setWindowTitle('PhD Pilot   /   Community 1.0.1')
         self.duo=InterviewOverlay(self,icon,'duo')
         for view in (self.answer,self.ref.text,self.duo.answer):
             view.outline_jump.connect(self.jump_to_paragraph)
@@ -678,6 +678,6 @@ if __name__=='__main__':
     app.setStyleSheet(skin(False))
     win=DeepPilot()
     if not (core.MODELS/'base.en'/'model.bin').is_file():
-        win.notice.setText('文字模式可用 · 语音识别需要先运行 python app/get_model.py，完成后重启。')
+        win.notice.setText('文字模式可用 · 下载语音模型请运行 PhD-Pilot-Community.exe --models，完成后重启。' if (Path(sys.executable).parent/'python313._pth').exists() else '文字模式可用 · 语音识别需要先运行 python app/get_model.py，完成后重启。')
     win.show()
     sys.exit(app.exec())

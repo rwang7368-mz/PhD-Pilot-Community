@@ -17,7 +17,7 @@ Windows 默认数据目录为 `%LOCALAPPDATA%\PhDPilotCommunity`。未设置 LOC
 
 ## 联网行为
 
-安装依赖时会访问配置的 Python 包索引。手动下载模型时访问 Hugging Face 及其下载服务。应用默认以本地模式启动，无需连接 DeepSeek。未配置自动遥测、云同步或后台更新。
+免安装启动器首次运行会从 Python 官网和 PyPI 下载运行环境并保存在本机 portable 子目录。安装依赖时会访问配置的 Python 包索引。手动下载模型时访问 Hugging Face 及其下载服务。应用默认以本地模式启动，无需连接 DeepSeek。未配置自动遥测、云同步或后台更新。
 
 | 操作 | 发送内容 |
 |---|---|
