@@ -1,0 +1,782 @@
+[
+ {
+  "id": 1,
+  "cat": "验证与误差",
+  "en": "Verification vs validation",
+  "cn": "数值验证与物理确认",
+  "q": "How do you distinguish verification from validation?",
+  "a": "Verification asks whether the equations are solved correctly. Validation asks how well those equations represent the physical flow for a specified use. A mesh study addresses the first question. Comparison with measurements addresses the second.",
+  "note": "先区分数值误差与物理模型误差，再说明验证对象。",
+  "source": [
+   "NASA · CFD Verification and Validation",
+   "https://www.grc.nasa.gov/WWW/wind/valid/tutorial/tutorial.html"
+  ]
+ },
+ {
+  "id": 2,
+  "cat": "验证与误差",
+  "en": "Grid convergence",
+  "cn": "网格收敛",
+  "q": "How would you demonstrate mesh independence?",
+  "a": "I would compare a named quantity on systematically refined meshes. If drag barely changes but reattachment still moves, the evidence supports drag convergence only. I would report both trends and the refinement ratios.",
+  "note": "别笼统说结果与网格无关，点明哪个量趋于稳定。",
+  "source": [
+   "NASA · CFD Verification and Validation",
+   "https://www.grc.nasa.gov/WWW/wind/valid/tutorial/tutorial.html"
+  ]
+ },
+ {
+  "id": 3,
+  "cat": "验证与误差",
+  "en": "Grid Convergence Index (GCI)",
+  "cn": "网格收敛指数",
+  "q": "What does a GCI tell you?",
+  "a": "It estimates discretisation uncertainty for a particular output. With three systematically refined grids, I would examine the observed order and check whether the solutions approach the asymptotic range before interpreting the estimate.",
+  "note": "GCI 不是实验误差，也不是模型总误差。",
+  "source": [
+   "NASA · CFD Verification and Validation",
+   "https://www.grc.nasa.gov/WWW/wind/valid/tutorial/tutorial.html"
+  ]
+ },
+ {
+  "id": 4,
+  "cat": "验证与误差",
+  "en": "Iterative convergence",
+  "cn": "迭代收敛",
+  "q": "Are small residuals enough to stop a calculation?",
+  "a": "Residuals measure how closely the current iterate satisfies the discrete equations. I would also track mass imbalance, forces and the quantity driving the decision. A slowly drifting output can expose incomplete convergence.",
+  "note": "对稳态算例，把残差与守恒、目标量一起看。",
+  "source": [
+   "NASA · CFD Verification and Validation",
+   "https://www.grc.nasa.gov/WWW/wind/valid/tutorial/tutorial.html"
+  ]
+ },
+ {
+  "id": 5,
+  "cat": "验证与误差",
+  "en": "Time-step sensitivity",
+  "cn": "时间步敏感性",
+  "q": "How would you separate temporal error from spatial error?",
+  "a": "I would hold the grid and spatial schemes fixed, reduce the time step and compare the same observables. For turbulent flow, I would compare statistics over comparable physical windows and estimate sampling uncertainty.",
+  "note": "固定空间离散，用相同物理时长比较统计量。",
+  "source": [
+   "NASA · CFD Verification and Validation",
+   "https://www.grc.nasa.gov/WWW/wind/valid/tutorial/tutorial.html"
+  ]
+ },
+ {
+  "id": 6,
+  "cat": "验证与误差",
+  "en": "Sampling uncertainty",
+  "cn": "采样不确定性",
+  "q": "How do you know your time average is reliable?",
+  "a": "I would discard the initial transient and examine independent or weakly correlated block averages. If the estimated uncertainty changes markedly with block length, I would extend the record before claiming a small improvement.",
+  "note": "相邻快照存在相关性，不能当作独立样本。",
+  "source": [
+   "NASA · CFD Verification and Validation",
+   "https://www.grc.nasa.gov/WWW/wind/valid/tutorial/tutorial.html"
+  ]
+ },
+ {
+  "id": 7,
+  "cat": "验证与误差",
+  "en": "Error cancellation",
+  "cn": "误差抵消",
+  "q": "Why might a coarse mesh give better agreement with measurements?",
+  "a": "Numerical diffusion may offset a modelling bias. I would vary the mesh and scheme separately and compare local profiles alongside integral forces. Agreement at one resolution can be accidental.",
+  "note": "区分真正收敛与偶然吻合。",
+  "source": [
+   "NASA · CFD Verification and Validation",
+   "https://www.grc.nasa.gov/WWW/wind/valid/tutorial/tutorial.html"
+  ]
+ },
+ {
+  "id": 8,
+  "cat": "验证与误差",
+  "en": "Quantity of interest (QoI)",
+  "cn": "关注量",
+  "q": "Which metric would you choose for separated flow?",
+  "a": "I would start with the engineering question. For pressure recovery I would compare pressure distributions. For separation I would examine signed skin friction and reattachment location. A single domain average can hide a displaced shear layer.",
+  "note": "评价指标应对应研究目标。",
+  "source": [
+   "NASA · CFD Verification and Validation",
+   "https://www.grc.nasa.gov/WWW/wind/valid/tutorial/tutorial.html"
+  ]
+ },
+ {
+  "id": 9,
+  "cat": "数值方法与 OpenFOAM",
+  "en": "Finite volume method (FVM)",
+  "cn": "有限体积法",
+  "q": "Why is the finite volume method locally conservative?",
+  "a": "The method balances fluxes across each control volume. A shared internal face contributes the same numerical flux with opposite signs to its neighbours, so internal contributions cancel when the balances are summed.",
+  "note": "抓住共用面通量与相反符号。",
+  "source": [
+   "CFD Direct · Numerical schemes",
+   "https://doc.cfd.direct/openfoam/user-guide/fvschemes"
+  ]
+ },
+ {
+  "id": 10,
+  "cat": "数值方法与 OpenFOAM",
+  "en": "Numerical diffusion",
+  "cn": "数值耗散",
+  "q": "Why can upwind differencing suppress turbulent fluctuations?",
+  "a": "First-order upwinding can smear gradients and damp resolved fluctuations. In LES I would inspect the energy spectrum and compare schemes on the same mesh before attributing the damping to the subgrid model.",
+  "note": "区分格式耗散与亚格子耗散。",
+  "source": [
+   "CFD Direct · Numerical schemes",
+   "https://doc.cfd.direct/openfoam/user-guide/fvschemes"
+  ]
+ },
+ {
+  "id": 11,
+  "cat": "数值方法与 OpenFOAM",
+  "en": "Boundedness",
+  "cn": "有界性",
+  "q": "Why use a limited convection scheme?",
+  "a": "A limiter can suppress spurious overshoots near sharp gradients. Strong limiting can also damp resolved structures, so I would check boundedness and spectral content together.",
+  "note": "限制器越强并不一定越准确。",
+  "source": [
+   "CFD Direct · Numerical schemes",
+   "https://doc.cfd.direct/openfoam/user-guide/fvschemes"
+  ]
+ },
+ {
+  "id": 12,
+  "cat": "数值方法与 OpenFOAM",
+  "en": "Mesh non-orthogonality",
+  "cn": "网格非正交性",
+  "q": "How does non-orthogonality affect a finite-volume calculation?",
+  "a": "When the line joining cell centres is skewed relative to the face normal, a two-point difference alone may misrepresent the normal gradient. I would check correction sensitivity and improve poor cells where possible.",
+  "note": "区分面法向与单元中心连线。",
+  "source": [
+   "CFD Direct · Numerical schemes",
+   "https://doc.cfd.direct/openfoam/user-guide/fvschemes"
+  ]
+ },
+ {
+  "id": 13,
+  "cat": "数值方法与 OpenFOAM",
+  "en": "Pressure–velocity coupling",
+  "cn": "压力速度耦合",
+  "q": "How is incompressibility enforced in a segregated solver?",
+  "a": "A momentum predictor gives a provisional velocity. The continuity constraint leads to a pressure equation. Correcting the face fluxes and velocity then reduces the mass imbalance.",
+  "note": "压力修正的关键目标是满足连续性。",
+  "source": [
+   "CFD Direct · Solution and algorithm control",
+   "https://doc.cfd.direct/openfoam/user-guide/fvsolution"
+  ]
+ },
+ {
+  "id": 14,
+  "cat": "数值方法与 OpenFOAM",
+  "en": "SIMPLE, PISO and PIMPLE",
+  "cn": "压力修正算法",
+  "q": "When would you choose PIMPLE over PISO?",
+  "a": "PISO performs pressure corrections within a time step. PIMPLE adds outer iterations to revisit coupled equations. That can help with stronger coupling, but extra iterations do not remove time-discretisation error. SIMPLE is commonly used for steady problems.",
+  "note": "区分外部迭代与时间精度。",
+  "source": [
+   "CFD Direct · Solution and algorithm control",
+   "https://doc.cfd.direct/openfoam/user-guide/fvsolution"
+  ]
+ },
+ {
+  "id": 15,
+  "cat": "数值方法与 OpenFOAM",
+  "en": "Under-relaxation",
+  "cn": "欠松弛",
+  "q": "What does under-relaxation do?",
+  "a": "It moderates changes between iterations and can stabilise a difficult segregated solve. Excessive damping slows convergence. I would check whether the monitored quantities have actually settled rather than relying on small updates.",
+  "note": "小更新量不等于已收敛。",
+  "source": [
+   "CFD Direct · Solution and algorithm control",
+   "https://doc.cfd.direct/openfoam/user-guide/fvsolution"
+  ]
+ },
+ {
+  "id": 16,
+  "cat": "数值方法与 OpenFOAM",
+  "en": "fvSchemes vs fvSolution",
+  "cn": "离散格式与求解控制",
+  "q": "What is the difference between fvSchemes and fvSolution?",
+  "a": "In OpenFOAM, fvSchemes selects discretisation methods for terms such as convection and diffusion. fvSolution controls linear solvers, tolerances and coupling algorithms. I would check both before comparing two cases.",
+  "note": "前者管离散，后者管求解。具体关键字依版本而定。",
+  "source": [
+   "CFD Direct · Solution and algorithm control",
+   "https://doc.cfd.direct/openfoam/user-guide/fvsolution"
+  ]
+ },
+ {
+  "id": 17,
+  "cat": "数值方法与 OpenFOAM",
+  "en": "wallShearStress",
+  "cn": "壁面剪切应力输出",
+  "q": "Can I read OpenFOAM wallShearStress directly as pascals?",
+  "a": "I would inspect the field dimensions first. If the output is kinematic stress in square metres per second squared, multiplying by density gives stress in pascals. I would also verify the patch normal and traction convention.",
+  "note": "先查量纲再换算，不能重复乘密度。",
+  "source": [
+   "OpenCFD v2312 · wallShearStress",
+   "https://doc.openfoam.com/2312/tools/post-processing/function-objects/field/wallShearStress/"
+  ]
+ },
+ {
+  "id": 18,
+  "cat": "数值方法与 OpenFOAM",
+  "en": "Signed skin friction coefficient",
+  "cn": "有符号表面摩擦系数",
+  "q": "How would you compute the skin friction coefficient from a vector field?",
+  "a": "I would project the physical wall traction onto a chosen local tangent and divide by half the reference density times the reference speed squared. Taking the vector magnitude would erase flow reversal.",
+  "note": "曲壁先定义局部切向，再统一受力正方向。",
+  "source": [
+   "OpenCFD v2312 · wallShearStress",
+   "https://doc.openfoam.com/2312/tools/post-processing/function-objects/field/wallShearStress/"
+  ]
+ },
+ {
+  "id": 19,
+  "cat": "数值方法与 OpenFOAM",
+  "en": "Spalding’s law",
+  "cn": "斯波尔丁壁面律",
+  "q": "What does nutUSpaldingWallFunction prescribe?",
+  "a": "It evaluates a turbulent viscosity boundary condition using a continuous relation between scaled velocity and wall distance. The implementation should be distinguished from directly imposing a shear-stress vector.",
+  "note": "不要把湍黏度边界与直接施加剪应力混为一谈。",
+  "source": [
+   "OpenCFD v2312 · Spalding wall function",
+   "https://doc.openfoam.com/2312/tools/processing/boundary-conditions/rtm/derived/wall/nutUSpaldingWallFunction/"
+  ]
+ },
+ {
+  "id": 20,
+  "cat": "湍流与近壁模拟",
+  "en": "DNS, LES and RANS",
+  "cn": "三种湍流模拟方法",
+  "q": "How do DNS, LES and RANS differ?",
+  "a": "DNS resolves the dynamically relevant turbulent scales. LES resolves larger motions and models the effect of unresolved scales. RANS solves averaged equations and requires closure for the Reynolds stresses. The choice depends on the observable and computational budget.",
+  "note": "按解析对象、封闭对象和计算成本回答。",
+  "source": [
+   "University of Maryland · WMLES",
+   "https://wmles.umd.edu/"
+  ]
+ },
+ {
+  "id": 21,
+  "cat": "湍流与近壁模拟",
+  "en": "Subgrid-scale stress (SGS)",
+  "cn": "亚格子应力",
+  "q": "Where does the SGS stress come from?",
+  "a": "Filtering the nonlinear momentum flux produces a difference between the filtered velocity product and the product of filtered velocities. The resulting stress represents how unresolved motions affect the resolved momentum balance.",
+  "note": "区分滤波乘积与乘积滤波，说明非线性导致封闭问题。",
+  "source": [
+   "JFM · Large-eddy simulation of the turbulent mixing layer",
+   "https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/abs/largeeddy-simulation-of-the-turbulent-mixing-layer/5CF4F191E7996C3BD00189348C68238B"
+  ]
+ },
+ {
+  "id": 22,
+  "cat": "湍流与近壁模拟",
+  "en": "Eddy viscosity",
+  "cn": "涡黏性",
+  "q": "What is the assumption behind an eddy-viscosity closure?",
+  "a": "A linear eddy-viscosity model relates the deviatoric turbulent stress to the local mean strain rate through a scalar viscosity. The alignment assumption can be restrictive in strongly anisotropic or rotating flows.",
+  "note": "局限来自标量涡黏性和应变方向假设。",
+  "source": [
+   "JFM · Large-eddy simulation of the turbulent mixing layer",
+   "https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/abs/largeeddy-simulation-of-the-turbulent-mixing-layer/5CF4F191E7996C3BD00189348C68238B"
+  ]
+ },
+ {
+  "id": 23,
+  "cat": "湍流与近壁模拟",
+  "en": "Subgrid dissipation",
+  "cn": "亚格子耗散",
+  "q": "How would you detect an overly dissipative LES?",
+  "a": "I would compare resolved energy spectra, fluctuation levels and shear-layer growth with appropriate reference data. Then I would vary the discretisation and closure separately to distinguish numerical damping from modelled dissipation.",
+  "note": "不能单凭一张涡结构图判断耗散来源。",
+  "source": [
+   "JFM · Large-eddy simulation of the turbulent mixing layer",
+   "https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/abs/largeeddy-simulation-of-the-turbulent-mixing-layer/5CF4F191E7996C3BD00189348C68238B"
+  ]
+ },
+ {
+  "id": 24,
+  "cat": "湍流与近壁模拟",
+  "en": "WRLES vs WMLES",
+  "cn": "壁面解析与壁面模化大涡模拟",
+  "q": "How does wall-modelled LES reduce computational cost?",
+  "a": "Wall-resolved LES resolves the energetic near-wall motions. Wall-modelled LES replaces part of that near-wall resolution requirement with a model, while retaining an LES description of the outer flow. The saving becomes important at high Reynolds numbers.",
+  "note": "强调外层仍需要足够分辨率。",
+  "source": [
+   "University of Maryland · WMLES",
+   "https://wmles.umd.edu/"
+  ]
+ },
+ {
+  "id": 25,
+  "cat": "湍流与近壁模拟",
+  "en": "Friction velocity",
+  "cn": "摩擦速度",
+  "q": "How do you define friction velocity near flow reversal?",
+  "a": "For a positive velocity scale I use the square root of the wall shear magnitude divided by density. I keep the traction direction separately. Near zero shear, quantities normalised by this scale can become ill-conditioned.",
+  "note": "uτ = √(‖τw‖/ρ)。不要丢掉反流方向。",
+  "source": [
+   "UMD · Algebraic wall-stress model",
+   "https://wmles.umd.edu/wall-stress-models/wall-model-algebraic/"
+  ]
+ },
+ {
+  "id": 26,
+  "cat": "湍流与近壁模拟",
+  "en": "Wall units and y+",
+  "cn": "壁面单位与无量纲壁距",
+  "q": "What does y plus measure?",
+  "a": "It is wall distance scaled by the viscous length. For a given local friction velocity, y plus equals the wall distance times friction velocity divided by kinematic viscosity. The appropriate range depends on the chosen wall treatment.",
+  "note": "y⁺ = y uτ / ν。不存在适用于所有壁面模型的统一目标值。",
+  "source": [
+   "UMD · Algebraic wall-stress model",
+   "https://wmles.umd.edu/wall-stress-models/wall-model-algebraic/"
+  ]
+ },
+ {
+  "id": 27,
+  "cat": "湍流与近壁模拟",
+  "en": "Law of the wall",
+  "cn": "壁面律",
+  "q": "When would you question the logarithmic law of the wall?",
+  "a": "The classical log law assumes an overlap region with suitable scale separation. Strong pressure gradients, rapid acceleration or separation can undermine that approximation. I would inspect local profiles before applying an equilibrium relation.",
+  "note": "不要将对数律直接外推到分离点。",
+  "source": [
+   "UMD · Algebraic wall-stress model",
+   "https://wmles.umd.edu/wall-stress-models/wall-model-algebraic/"
+  ]
+ },
+ {
+  "id": 28,
+  "cat": "湍流与近壁模拟",
+  "en": "Equilibrium wall model",
+  "cn": "平衡壁面模型",
+  "q": "What does local equilibrium mean in a wall-stress model?",
+  "a": "A common equilibrium approximation treats total shear stress as nearly constant across the modelled layer. It neglects the net effect of terms such as unsteadiness, convection and pressure gradients in that balance. The approximation becomes less reliable when those terms matter.",
+  "note": "明确近似的是哪一个动量平衡。",
+  "source": [
+   "UMD · Algebraic wall-stress model",
+   "https://wmles.umd.edu/wall-stress-models/wall-model-algebraic/"
+  ]
+ },
+ {
+  "id": 29,
+  "cat": "湍流与近壁模拟",
+  "en": "Matching height",
+  "cn": "匹配高度",
+  "q": "How would you select the wall-model sampling height?",
+  "a": "I would choose a location where LES resolves the relevant eddies and the wall-model assumptions remain plausible. I would then vary the matching height independently of the grid to separate sampling effects from resolution effects.",
+  "note": "hwm 不一定等于首层网格中心高度。",
+  "source": [
+   "UMD · WMLES grid requirements",
+   "https://wmles.umd.edu/wall-stress-models/grid-requirements/"
+  ]
+ },
+ {
+  "id": 30,
+  "cat": "湍流与近壁模拟",
+  "en": "Grid-induced bias",
+  "cn": "网格引入的偏差",
+  "q": "Why might refining a WMLES grid change the wall stress unexpectedly?",
+  "a": "If the sampling location follows the first cell, refinement changes both resolution and the physical input location. I would repeat the comparison at a fixed physical matching height and monitor how the sampled velocity changes.",
+  "note": "同时改变网格和采样高度会混淆误差来源。",
+  "source": [
+   "UMD · WMLES grid requirements",
+   "https://wmles.umd.edu/wall-stress-models/grid-requirements/"
+  ]
+ },
+ {
+  "id": 31,
+  "cat": "湍流与近壁模拟",
+  "en": "Werner–Wengle model",
+  "cn": "沃纳–文格勒壁面模型",
+  "q": "How does the Werner–Wengle wall model work?",
+  "a": "It uses a piecewise velocity profile with a linear viscous branch and an outer power-law branch. The profile relates near-wall velocity to wall stress. I would check whether the implementation uses a point sample or a cell average before comparing formulas.",
+  "note": "核心是分段幂律。具体采样和积分方式需查实现。",
+  "source": [
+   "Mukha et al. · OpenFOAM wall modelling",
+   "https://arxiv.org/abs/1807.11786"
+  ]
+ },
+ {
+  "id": 32,
+  "cat": "湍流与近壁模拟",
+  "en": "Log-layer mismatch",
+  "cn": "对数层失配",
+  "q": "What is log-layer mismatch and how would you diagnose it?",
+  "a": "It appears as a systematic offset in the mean velocity profile relative to the expected logarithmic behaviour. I would inspect the wall stress, matching location, grid resolution and numerical scheme together before assigning a cause.",
+  "note": "用平均速度剖面和壁面摩擦同时诊断。",
+  "source": [
+   "Mukha et al. · OpenFOAM wall modelling",
+   "https://arxiv.org/abs/1807.11786"
+  ]
+ },
+ {
+  "id": 33,
+  "cat": "分离流与数据驱动建模",
+  "en": "Adverse pressure gradient (APG)",
+  "cn": "逆压梯度",
+  "q": "Why does an adverse pressure gradient promote separation?",
+  "a": "Pressure increases along the flow, decelerating the boundary layer. Low-momentum fluid near the wall is particularly vulnerable. In a sufficiently strong case, the wall shear can fall to zero and reverse direction.",
+  "note": "沿流向增压使低动量近壁流体更容易反流。",
+  "source": [
+   "Xiao et al. · Parametric periodic hills",
+   "https://arxiv.org/abs/1910.01264"
+  ]
+ },
+ {
+  "id": 34,
+  "cat": "分离流与数据驱动建模",
+  "en": "Separation and reattachment",
+  "cn": "分离与再附着",
+  "q": "How would you locate separation and reattachment on a periodic hill?",
+  "a": "For a statistically two-dimensional mean flow, I would examine zero crossings of the mean tangential skin friction. A positive-to-negative crossing indicates separation and the reverse indicates reattachment. I would check the streamline pattern as well.",
+  "note": "明确统计二维、时间平均和有符号切向摩擦这三个条件。",
+  "source": [
+   "Xiao et al. · Parametric periodic hills",
+   "https://arxiv.org/abs/1910.01264"
+  ]
+ },
+ {
+  "id": 35,
+  "cat": "分离流与数据驱动建模",
+  "en": "Recirculation length",
+  "cn": "回流区长度",
+  "q": "How would you compare separation bubbles across geometries?",
+  "a": "I would report both endpoints and the distance between them, normalised by a stated reference length. Two simulations can give the same bubble length while displacing the entire recirculation region downstream.",
+  "note": "同时报告分离点、再附点和归一化尺度。",
+  "source": [
+   "Xiao et al. · Parametric periodic hills",
+   "https://arxiv.org/abs/1910.01264"
+  ]
+ },
+ {
+  "id": 36,
+  "cat": "分离流与数据驱动建模",
+  "en": "Periodic hill flow",
+  "cn": "周期山丘流",
+  "q": "Why use periodic hills to evaluate a wall model?",
+  "a": "The geometry produces pressure gradients, separation and reattachment within a repeatable configuration. It allows comparison of wall friction, pressure and velocity profiles across several regimes. A single geometry provides limited evidence of transferability.",
+  "note": "周期山丘适合检验多个流动区域，但不能证明普遍泛化。",
+  "source": [
+   "Xiao et al. · Parametric periodic hills",
+   "https://arxiv.org/abs/1910.01264"
+  ]
+ },
+ {
+  "id": 37,
+  "cat": "分离流与数据驱动建模",
+  "en": "A priori vs a posteriori",
+  "cn": "先验与后验评估",
+  "q": "Why can a model perform well a priori but fail a posteriori?",
+  "a": "An offline test uses prescribed inputs. Once coupled, predicted wall stress changes the flow and therefore the next inputs. Small systematic errors can feed back into the solver. I would evaluate the coupled statistics and stability separately.",
+  "note": "重点说出预测、流场、下一步输入构成反馈。",
+  "source": [
+   "Zhou et al. · Embedded learning for separated flows",
+   "https://arxiv.org/abs/2409.00984"
+  ]
+ },
+ {
+  "id": 38,
+  "cat": "分离流与数据驱动建模",
+  "en": "Solver-in-the-loop learning",
+  "cn": "求解器参与训练",
+  "q": "How does embedded learning differ from offline regression?",
+  "a": "Offline regression minimises an error on stored samples. Embedded learning uses information from the coupled simulation to guide training. It can target errors in flow observables, but each update may require costly solver evaluations.",
+  "note": "后验评估不等于求解器参与训练。",
+  "source": [
+   "Zhou et al. · Embedded learning for separated flows",
+   "https://arxiv.org/abs/2409.00984"
+  ]
+ },
+ {
+  "id": 39,
+  "cat": "分离流与数据驱动建模",
+  "en": "Region-aware wall modelling",
+  "cn": "分区壁面建模",
+  "q": "Why consider separate regressors for different flow regimes?",
+  "a": "Attached and reversed flow can exhibit different relationships between local inputs and wall stress. A gating model could route samples to specialised regressors. I would compare it with a single regressor of similar capacity and examine errors near regime boundaries.",
+  "note": "这是设计论证。实际采用的分区标准应以自己的研究记录为准。",
+  "source": [
+   "Zhou et al. · Embedded learning for separated flows",
+   "https://arxiv.org/abs/2409.00984"
+  ]
+ },
+ {
+  "id": 40,
+  "cat": "分离流与数据驱动建模",
+  "en": "Hard vs soft gating",
+  "cn": "硬分区与软门控",
+  "q": "How would you prevent abrupt changes between expert models?",
+  "a": "One option is a weighted blend of expert predictions near a transition. I would compare it with hard routing, checking both stress continuity and the location of the zero crossing. Excessive smoothing could weaken genuine reversal.",
+  "note": "软门控是备选方案，不能表述为已实施的功能。",
+  "source": [
+   "Zhou et al. · Embedded learning for separated flows",
+   "https://arxiv.org/abs/2409.00984"
+  ]
+ },
+ {
+  "id": 41,
+  "cat": "分离流与数据驱动建模",
+  "en": "Distribution shift",
+  "cn": "分布偏移",
+  "q": "How would you detect a shift between training inputs and solver inputs?",
+  "a": "I would compare feature distributions from the reference data and the running solver, broken down by flow region. Then I would examine whether large deviations coincide with stress bias or unstable behaviour.",
+  "note": "按区域分析，避免总体分布掩盖局部偏移。",
+  "source": [
+   "Zhou et al. · Embedded learning for separated flows",
+   "https://arxiv.org/abs/2409.00984"
+  ]
+ },
+ {
+  "id": 42,
+  "cat": "分离流与数据驱动建模",
+  "en": "Geometry holdout",
+  "cn": "按几何划分测试集",
+  "q": "How would you validate your wall model on unseen geometries?",
+  "a": "I would hold out complete geometries before tuning anything. Then I would run the coupled solver on those cases and compare signed skin friction, pressure recovery and reattachment against independent reference data. I would report the range of geometries tested.",
+  "note": "先划分几何，再调参，最后做耦合评估。",
+  "source": [
+   "Xiao et al. · Parametric periodic hills",
+   "https://arxiv.org/abs/1910.01264"
+  ]
+ },
+ {
+  "id": 43,
+  "cat": "分离流与数据驱动建模",
+  "en": "Interpolation vs extrapolation",
+  "cn": "插值与外推",
+  "q": "Is every unseen geometry an extrapolation test?",
+  "a": "A new hill shape can still lie inside the training range of a geometry parameter. I would specify which parameters are outside that range and check whether the local flow features are also unfamiliar to the model.",
+  "note": "未见样本与参数外推是两个不同概念。",
+  "source": [
+   "Xiao et al. · Parametric periodic hills",
+   "https://arxiv.org/abs/1910.01264"
+  ]
+ },
+ {
+  "id": 44,
+  "cat": "分离流与数据驱动建模",
+  "en": "Data leakage",
+  "cn": "数据泄漏",
+  "q": "Why avoid a random pointwise split in a CFD dataset?",
+  "a": "Nearby cells and adjacent snapshots can share nearly identical flow structures. A random split may put highly correlated samples on both sides. I would split by case or time block and fit normalisation on training data alone.",
+  "note": "按目标任务决定留出几何、工况还是时间段。",
+  "source": [
+   "Xiao et al. · Parametric periodic hills",
+   "https://arxiv.org/abs/1910.01264"
+  ]
+ },
+ {
+  "id": 45,
+  "cat": "分离流与数据驱动建模",
+  "en": "Galilean invariance",
+  "cn": "伽利略不变性",
+  "q": "How would you make a wall model insensitive to a change of inertial frame?",
+  "a": "I would use velocity relative to the moving wall or suitable gradients. Then I would apply the same constant velocity shift to both the fluid and wall and check that the predicted stress is unchanged.",
+  "note": "墙和流体必须同时变换。",
+  "source": [
+   "Self-scaling tensor basis neural network",
+   "https://arxiv.org/abs/2603.29659"
+  ]
+ },
+ {
+  "id": 46,
+  "cat": "分离流与数据驱动建模",
+  "en": "Rotational equivariance",
+  "cn": "旋转等变性",
+  "q": "Should a predicted wall-stress vector be invariant under rotation?",
+  "a": "A physical vector should rotate consistently with the coordinates. Its magnitude can remain invariant. I would rotate the inputs, wall normal and local basis together, then compare the transformed output with the rotated original prediction.",
+  "note": "标量不变，向量等变。",
+  "source": [
+   "Self-scaling tensor basis neural network",
+   "https://arxiv.org/abs/2603.29659"
+  ]
+ },
+ {
+  "id": 47,
+  "cat": "分离流与数据驱动建模",
+  "en": "Reynolds stress anisotropy",
+  "cn": "雷诺应力各向异性",
+  "q": "What does the Reynolds stress anisotropy tensor represent?",
+  "a": "It isolates the directional imbalance of turbulent fluctuations. Using the velocity covariance, I divide by twice the turbulent kinetic energy and subtract one third of the identity tensor. The result is traceless where the kinetic energy is positive.",
+  "note": "说明采用速度协方差定义，避免应力符号混淆。",
+  "source": [
+   "Self-scaling tensor basis neural network",
+   "https://arxiv.org/abs/2603.29659"
+  ]
+ },
+ {
+  "id": 48,
+  "cat": "流场超分辨率",
+  "en": "Turbulent flow super-resolution",
+  "cn": "湍流流场超分辨率",
+  "q": "Why is turbulent super-resolution an ill-posed inverse problem?",
+  "a": "Different fine-scale fields can produce the same coarse observation. A network therefore relies on patterns learned from its training data. I would test both consistency with the coarse input and the physical plausibility of the recovered small scales.",
+  "note": "高分辨率重建不保证瞬时细节唯一。",
+  "source": [
+   "Fukami & Taira · Single-snapshot super-resolution",
+   "https://arxiv.org/abs/2409.04923"
+  ]
+ },
+ {
+  "id": 49,
+  "cat": "流场超分辨率",
+  "en": "Downsampling operator",
+  "cn": "降采样算子",
+  "q": "Why does the downsampling method matter?",
+  "a": "Block averaging, filtering and point sampling retain different information. Point sampling without adequate filtering can introduce aliasing. I would specify the degradation operator and test whether it represents the intended measurement or simulation.",
+  "note": "倍率相同，观测过程可能不同。",
+  "source": [
+   "Fukami & Taira · Single-snapshot super-resolution",
+   "https://arxiv.org/abs/2409.04923"
+  ]
+ },
+ {
+  "id": 50,
+  "cat": "流场超分辨率",
+  "en": "Spectral loss",
+  "cn": "频谱损失",
+  "q": "Why include a spectral loss in a turbulence reconstruction model?",
+  "a": "A pointwise objective can favour smooth predictions. A spectral term can encourage the reconstruction to retain energy across selected wavenumbers. I would compare spectra and spatial errors because matching spectral energy alone leaves phase information unconstrained.",
+  "note": "这是设计动机，是否改善需要消融实验。",
+  "source": [
+   "SCoReT · Reconstruction of turbulent flows",
+   "https://arxiv.org/abs/2607.03683"
+  ]
+ },
+ {
+  "id": 51,
+  "cat": "流场超分辨率",
+  "en": "Gradient loss",
+  "cn": "梯度损失",
+  "q": "What does a gradient loss add to velocity reconstruction?",
+  "a": "It penalises errors in spatial variation and can give shear layers more influence during training. Derivatives also amplify noise, so I would test sensitivity to the differentiation scheme, grid spacing and loss weight.",
+  "note": "不要把速度梯度与涡量完全等同。",
+  "source": [
+   "SCoReT · Reconstruction of turbulent flows",
+   "https://arxiv.org/abs/2607.03683"
+  ]
+ },
+ {
+  "id": 52,
+  "cat": "流场超分辨率",
+  "en": "Physics-informed residuals",
+  "cn": "物理方程残差",
+  "q": "How would you incorporate physical constraints into flow reconstruction?",
+  "a": "For incompressible flow, I could penalise discrete divergence. A momentum residual also requires consistent treatment of time derivatives, pressure, forcing and any unresolved stresses. I would specify which terms the available data actually support.",
+  "note": "区分可以设计的约束和已经实现的损失。",
+  "source": [
+   "SCoReT · Reconstruction of turbulent flows",
+   "https://arxiv.org/abs/2607.03683"
+  ]
+ },
+ {
+  "id": 53,
+  "cat": "流场超分辨率",
+  "en": "Energy spectrum",
+  "cn": "能谱",
+  "q": "Can a correct energy spectrum guarantee an accurate flow field?",
+  "a": "Two fields can have similar energy at each wavenumber but different phases and vortex locations. I would complement the spectrum with spatial correlations, velocity errors and statistics of gradients or vorticity.",
+  "note": "谱能量吻合并不能保证相位准确。",
+  "source": [
+   "SCoReT · Reconstruction of turbulent flows",
+   "https://arxiv.org/abs/2607.03683"
+  ]
+ },
+ {
+  "id": 54,
+  "cat": "流场超分辨率",
+  "en": "Ablation study",
+  "cn": "消融实验",
+  "q": "How would you isolate the effect of a composite loss term?",
+  "a": "I would remove one term at a time while keeping the architecture, data split and training budget fixed. I would repeat runs with different seeds and examine the metric that the term is intended to improve.",
+  "note": "先说明控制变量，再说明评价指标和随机误差。",
+  "source": [
+   "SCoReT · Reconstruction of turbulent flows",
+   "https://arxiv.org/abs/2607.03683"
+  ]
+ },
+ {
+  "id": 55,
+  "cat": "模态与时序预测",
+  "en": "Dynamic mode decomposition (DMD)",
+  "cn": "动态模态分解",
+  "q": "What does DMD extract from flow snapshots?",
+  "a": "DMD fits a linear evolution description to snapshot pairs. Its modes represent spatial patterns associated with characteristic growth rates and frequencies. The interpretation depends on the sampling interval, observation window and chosen rank.",
+  "note": "模态对应时空演化特征，不直接等于因果机制。",
+  "source": [
+   "Jovanović et al. · Sparsity-promoting DMD",
+   "https://arxiv.org/abs/1309.4165"
+  ]
+ },
+ {
+  "id": 56,
+  "cat": "模态与时序预测",
+  "en": "Sparsity-promoting DMD (SpDMD)",
+  "cn": "稀疏促进动态模态分解",
+  "q": "How does sparsity-promoting DMD select modes?",
+  "a": "It penalises the sum of absolute modal amplitudes while fitting the snapshots. Increasing the penalty tends to retain fewer modes. I would choose a compromise between reconstruction error and the number of active modes, then check a held-out window.",
+  "note": "稀疏约束作用于模态振幅。区分截断秩与活跃模态数。",
+  "source": [
+   "Jovanović et al. · Sparsity-promoting DMD",
+   "https://arxiv.org/abs/1309.4165"
+  ]
+ },
+ {
+  "id": 57,
+  "cat": "模态与时序预测",
+  "en": "POD vs DMD",
+  "cn": "本征正交分解与动态模态分解",
+  "q": "When would you choose POD rather than DMD?",
+  "a": "For compact reconstruction I would consider POD, which optimises captured variance under a chosen inner product. For structures tied to specific temporal frequencies or growth rates I would consider DMD. The two methods rank structures differently.",
+  "note": "只有选定合适内积时才能直接解释为动能。",
+  "source": [
+   "Jovanović et al. · Sparsity-promoting DMD",
+   "https://arxiv.org/abs/1309.4165"
+  ]
+ },
+ {
+  "id": 58,
+  "cat": "模态与时序预测",
+  "en": "Autoregressive rollout",
+  "cn": "自回归滚动预测",
+  "q": "Why do errors accumulate in autoregressive forecasting?",
+  "a": "Each prediction becomes part of the next input. Small errors can move the model away from the states seen during training. I would measure error versus forecast horizon and compare long-run statistics as well as one-step accuracy.",
+  "note": "单步误差小不代表长期稳定。",
+  "source": [
+   "Pan et al. · Long-horizon turbulence prediction",
+   "https://arxiv.org/abs/2604.12794"
+  ]
+ },
+ {
+  "id": 59,
+  "cat": "模态与时序预测",
+  "en": "Forecast horizon",
+  "cn": "预测时域",
+  "q": "How would you compare forecasts made at different time steps?",
+  "a": "I would align predictions at the same physical times and report the number of recursive updates. A smaller time step can simplify each prediction but require more steps to reach the same horizon. I would also compare computational cost.",
+  "note": "相同步数不等于相同物理时间。",
+  "source": [
+   "Pan et al. · Long-horizon turbulence prediction",
+   "https://arxiv.org/abs/2604.12794"
+  ]
+ },
+ {
+  "id": 60,
+  "cat": "模态与时序预测",
+  "en": "Long-term statistical fidelity",
+  "cn": "长期统计保真度",
+  "q": "What counts as a useful forecast after trajectories diverge?",
+  "a": "For a chaotic flow, a long rollout may lose instantaneous agreement while preserving useful statistics. I would compare mean profiles, fluctuation levels, spectra and temporal correlations. I would report the usable trajectory horizon separately.",
+  "note": "明确瞬时预测与统计预测是不同目标。",
+  "source": [
+   "Pan et al. · Long-horizon turbulence prediction",
+   "https://arxiv.org/abs/2604.12794"
+  ]
+ }
+]

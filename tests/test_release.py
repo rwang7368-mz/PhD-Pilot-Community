@@ -1,0 +1,109 @@
+"""Offline desktop smoke tests. No microphone, network or real credentials."""
+import os
+import sys
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'app'))
+os.environ['QT_QPA_PLATFORM']='offscreen'
+with tempfile.TemporaryDirectory() as isolated, patch.dict(os.environ,LOCALAPPDATA=isolated):
+    import desktop
+    from desktop import core, pilot, cfd, DeepPilot, QApplication
+    import subjects
+    assert core.ROOT==Path(isolated)/'PhDPilotCommunity'
+
+
+class Release(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app=QApplication.instance() or QApplication([])
+        cls.app.setStyle('Fusion')
+        cls.app.setStyleSheet(desktop.skin(False))
+
+    def setUp(self):
+        tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder=Path(tmp.name)
+        for stub in (patch.object(core,'keyring',return_value=''),
+                     patch.object(core,'request',side_effect=AssertionError('unexpected API')),
+                     patch.object(pilot.speech,'devices',return_value=([],[])),
+                     patch.object(pilot,'async_run',lambda fn:fn())):
+            stub.start()
+            self.addCleanup(stub.stop)
+        self.w=DeepPilot(self.folder)
+        self.addCleanup(self.w.close)
+        self.w.show()
+        self.app.processEvents()
+
+    def test_clean_start(self):
+        w=self.w
+        self.assertEqual(core.CREDENTIAL,'PhD Pilot Community / DeepSeek')
+        self.assertFalse(w.bank.rows or w.profile.entries or w.supervisors or w.turns)
+        self.assertFalse(w.cloud_allowed or w.cfd.enabled or w.stop_event or w.mentor_share)
+        for option in (w.share,w.profile_share,w.auto,w.simultaneous):
+            self.assertFalse(option.isChecked())
+        self.assertEqual(w.context_mode.currentIndex(),1)
+        self.assertEqual(w.mode.currentIndex(),1)
+        self.assertEqual(w.cfd.subject,subjects.GENERAL)
+        self.assertEqual(len(w.cfd.cards),4)
+        self.assertTrue(desktop.ROCKET.is_file())
+        for i in range(4):
+            w.goto(i)
+            self.app.processEvents()
+            self.assertEqual(w.pages.currentIndex(),i)
+        core.request.assert_not_called()
+
+    def test_local(self):
+        w=self.w
+        w.bank.add([('What is the study outcome?','The outcome is accuracy.')])
+        w.refresh_bank()
+        w.pump()
+        w.receive('What is the study outcome?')
+        self.assertIn('accuracy',w.answer.toPlainText())
+        w.clear()
+        for i in range(6):
+            w.example(1)
+        self.assertEqual(len(w.turns),6)
+        self.assertFalse(w.cloud_allowed)
+        core.request.assert_not_called()
+
+    def test_technical_library(self):
+        w=self.w
+        name,cards=subjects.read(ROOT/'examples'/'statistics.json')
+        w.cfd.catalog.install(name,cards)
+        w.cfd.activate(name)
+        self.assertEqual(w.cfd.matches(pilot.retrieval.Query(cards[0]['q']))[0][1]['a'],cards[0]['a'])
+        w.cfd.activate(subjects.CFD)
+        self.assertEqual(len(w.cfd.cards),60)
+        w.cfd.toggle(True)
+        self.assertFalse(cfd.Library(w.ai_settings).enabled)
+        self.assertFalse(w.profile.entries or w.bank.rows)
+
+    def test_cloud_opt_in(self):
+        w=self.w
+        w.bank.add([('How would you organise a study?','Synthetic private answer.')])
+        w.refresh_bank()
+        w.pump()
+        w.confirm=lambda *_:True
+        calls=[]
+        def fake(key,model,kind,data,stop,effort):
+            calls.append((kind,data))
+            yield 'Synthetic response.'
+        with patch.object(core,'generate',fake),patch.object(core,'keyring',return_value='test'):
+            w.mode.setCurrentIndex(3)
+            w.receive('How would you organise a study?')
+            w.pump()
+            self.assertEqual([k for k,_ in calls],['zh'])
+            w.ask()
+            w.pump()
+            self.assertEqual([k for k,_ in calls],['zh','ai'])
+            self.assertTrue(all(set(d)=={'question'} for _,d in calls))
+        core.request.assert_not_called()
+
+
+if __name__=='__main__':
+    unittest.main()

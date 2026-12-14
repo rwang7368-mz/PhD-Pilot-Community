@@ -1,0 +1,21 @@
+{
+  "subject": "统计学示例",
+  "cards": [
+    {
+      "cat": "研究设计",
+      "en": "Confounding",
+      "cn": "混杂",
+      "q": "How can confounding affect an observational study?",
+      "a": "A common cause of exposure and outcome can distort their observed association. I would use subject knowledge to identify plausible common causes before selecting adjustment variables.",
+      "note": "先解释共同原因，再说明如何选择调整变量。"
+    },
+    {
+      "cat": "模型评估",
+      "en": "Data leakage",
+      "cn": "数据泄漏",
+      "q": "How would you prevent data leakage during cross-validation?",
+      "a": "I would fit preprocessing steps on the training portion of each fold and apply the fitted transformations to its validation portion. I would keep the final test set separate until model selection is complete.",
+      "note": "每折单独拟合预处理步骤，保留独立测试集。"
+    }
+  ]
+}
