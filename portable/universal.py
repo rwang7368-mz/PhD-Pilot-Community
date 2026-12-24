@@ -77,7 +77,7 @@ def main():
         binary=contents/'MacOS/PhDPilot'
         run('xcrun','clang','-Os','-arch','x86_64','-arch','arm64','-mmacosx-version-min=11.0',
             'portable/universal.c','-o',binary)
-        run('lipo','-verify_arch','arm64','x86_64',binary)
+        run('lipo',binary,'-verify_arch','arm64','x86_64')
         run('codesign','--force','--deep','--sign','-','--timestamp=none',app)
         run('codesign','--verify','--deep','--strict','--verbose=2',app)
         dest=out/(NAME+'universal2.zip')
