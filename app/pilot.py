@@ -955,7 +955,7 @@ class Pilot(QMainWindow):
                     sources.append('精简背景及相关资料（简单问题最多 5 条，普通问题最多 8 条，复杂问题最多 12 条）')
                 if self.share.isChecked():
                     sources.append('最多 3 条相关问答')
-                if getattr(self,'cfd',None) and self.cfd.enabled:
+                if getattr(self,'technical',None) and self.technical.enabled:
                     sources.append('最多 2 条专业技术示例')
                 if getattr(self,'mentor_share',False) and self.profile_share.isChecked():
                     sources.append('当前导师备注')
@@ -1468,9 +1468,9 @@ class Pilot(QMainWindow):
         if mode in (1,3):
             query=self.retrieval_query(t)
             t['hits']=self.index.search(query)
-            if getattr(self,'cfd',None) and self.cfd.local and not practice:
-                extra=self.cfd.matches(query)
-                t['cfd_matches']=(self.cfd.subject,query.history,extra)
+            if getattr(self,'technical',None) and self.technical.local and not practice:
+                extra=self.technical.matches(query)
+                t['technical_matches']=(self.technical.subject,query.history,extra)
                 t['technical_hits']={r['a'] for _,r in extra}
                 existing={a for _,_,a in t['hits']}
                 t['hits'].extend((score,r['q'],r['a']) for score,r in extra if r['a'] not in existing)
@@ -1546,11 +1546,11 @@ class Pilot(QMainWindow):
                 query,
                 self.profile.entries.values() if self.profile_share.isChecked() else None,
                 self.profile_index,self.index if self.share.isChecked() else None)
-            if getattr(self,'cfd',None):
-                subject,history,extra=t.get('cfd_matches',(None,None,[]))
-                if self.cfd.enabled and (subject!=self.cfd.subject or history!=query.history):
-                    extra=self.cfd.matches(query)
-                self.cfd.attach(data,details,extra)
+            if getattr(self,'technical',None):
+                subject,history,extra=t.get('technical_matches',(None,None,[]))
+                if self.technical.enabled and (subject!=self.technical.subject or history!=query.history):
+                    extra=self.technical.matches(query)
+                self.technical.attach(data,details,extra)
             if self.duration.currentData()!=30:
                 data['target_seconds']=self.duration.currentData()
             if getattr(self,'mentor_share',False) and self.profile_share.isChecked():
@@ -1587,8 +1587,8 @@ class Pilot(QMainWindow):
                 msg += '  [服务异常 · '+str(getattr(e,'code',type(e).__name__))+']'
             if kind=='ai':
                 msg=core.check_answer(msg,data,final=True)
-                if getattr(self,'cfd',None):
-                    msg=self.cfd.complete_summary(msg,data,details.get('technical_notes',[]))
+                if getattr(self,'technical',None):
+                    msg=self.technical.complete_summary(msg,data,details.get('technical_notes',[]))
             self.events.put(('cloud',(epoch,t,kind,msg,True)))
         async_run(stream)
         if not t.get('preview'):
@@ -1621,7 +1621,7 @@ class Pilot(QMainWindow):
             elif t['hits']:
                 score,q,body=t['hits'][t['pick']]
                 source = ('个人题库 · 原文' if score>=.75 else '相关题目 · 请核对是否适用')
-                if body in t.get('technical_hits',()) or (getattr(self,'cfd',None) and body in self.cfd.answers):
+                if body in t.get('technical_hits',()) or (getattr(self,'technical',None) and body in self.technical.answers):
                     source='专业技术库 · 通用示例'
                 if q!=t['q']:
                     source+='   /   '+q[:46]+('…' if len(q)>46 else '')

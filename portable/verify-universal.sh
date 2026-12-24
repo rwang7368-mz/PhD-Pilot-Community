@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$1"
-name="PhD-Pilot-Community-1.3.0-macOS-universal2.zip"
+name="PhD-Pilot-Community-1.3.1-macOS-universal2.zip"
 shasum -a 256 -c "$name.sha256"
 target="$(mktemp -d)/测试 universal"
 ditto -x -k "$name" "$target"

@@ -25,7 +25,7 @@ ROCKET = HERE / '10-rocket.ico'
 import core
 BASE = core.ROOT
 import pilot
-import cfd
+import technical
 from updates import Updates, VERSION
 from pilot_fonts import FONT_CSS
 from duo_overlay import InterviewOverlay, rehearsal_rects
@@ -152,7 +152,7 @@ class DeepPilot(pilot.Pilot):
             self.supervisors={}
         self.mentor=''
         self.mentor_share=False
-        self.cfd=cfd.Library(self.ai_settings)
+        self.technical=technical.Library(self.ai_settings)
         self.setWindowTitle('PhD Pilot   /   Community '+VERSION + ('   ·   免安装完整版' if core.BUNDLED else ''))
         self.duo=InterviewOverlay(self,icon,'duo')
         for view in (self.answer,self.ref.text,self.duo.answer):
@@ -187,8 +187,8 @@ class DeepPilot(pilot.Pilot):
             nav.setText('  '+nav.text())
             side.addWidget(nav)
             if nav is self.nav[1]:
-                self.cfd_btn=tool('BookOpen','  专业技术库',self.open_cfd,'nav')
-                side.addWidget(self.cfd_btn)
+                self.technical_btn=tool('BookOpen','  专业技术库',self.open_technical,'nav')
+                side.addWidget(self.technical_btn)
         side.addSpacing(5)
         side.addWidget(label('  独立浮窗','muted'))
         for k,name,action in [('Duplex','字幕 + 回答',self.duo.toggle),('Captions','双语字幕',self.sub.toggle),
@@ -286,8 +286,8 @@ class DeepPilot(pilot.Pilot):
         d.deleteLater()
 
     @pilot.unobstructed_dialog
-    def open_cfd(self):
-        dlg=cfd.Browser(self)
+    def open_technical(self):
+        dlg=technical.Browser(self)
         try:
             dlg.exec()
         finally:
@@ -775,6 +775,8 @@ if __name__=='__main__':
             app.setStyleSheet(skin(False))
             with patch.object(core,'keyring',return_value=''),patch.object(speech,'devices',return_value=([],[])),patch.object(pilot,'async_run',lambda f:f()):
                 win=DeepPilot(Path(tmp))
+                assert list(win.technical.catalog.packs)==[technical.subjects.GENERAL]
+                print('General library only',flush=True)
                 print('macOS check: main window OK',flush=True)
                 win.show_startup_guide()
                 win.guide.select(4)

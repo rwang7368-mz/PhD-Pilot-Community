@@ -194,73 +194,7 @@ def normalize_summary(text):
 
 AUTHOR=re.compile(r'\b(?:first|lead)[ -]author\b|第一作者|一作\b',re.I)
 
-def cfd_review(text,data):
-    """Narrow, local checks for conflicts with general CFD constraints."""
-    topics={x['topic'] for x in data['technical_context']}
-    plain=text.replace('*','').casefold()
-    if 'Energy spectrum' in topics and re.search(r'(?:shell[- ]averaged|spectrum)[^.\n]{0,60}\b(?:preserves?|determines?|fixes?) (?:individual )?modal amplitudes',plain):
-        return ('A **shell-averaged spectrum** does not uniquely locate vortices.\n'
-                'It aggregates energy over each wavenumber shell, leaving individual modal amplitudes and **phases** undetermined.\n'
-                'I would also check spatial correlations and **vorticity fields**.',
-                '壳平均能谱不能唯一确定单个模态的幅值或相位。')
-    if 'Matching height' in topics and re.search(r'\bmust\b[^.\n]{0,55}\b(?:logarithmic|log) (?:region|layer)',plain):
-        return ('I would choose a height where LES resolves the **energetic eddies** and the wall-model assumptions hold.\n'
-                'A log-law model requires a suitable overlap region, which may be absent in **separated flow**.\n'
-                'I would vary the sampling height on a fixed grid and compare **wall friction**.',
-                '匹配高度取决于模型假设与含能涡分辨率，分离区未必有对数层。')
-    if 'Grid convergence' in topics and re.search(r'(?:below|smaller than|within)[^.\n]{0,45}uncertainty[^.\n]{0,65}(?:as converged|confirms? convergence|proves? convergence)',plain):
-        return ('I would compare **grid differences** with sampling uncertainty for the same observable.\n'
-                'If sampling noise masks those differences, the evidence is **inconclusive**.\n'
-                'I would extend averaging, estimate uncertainty with **block averages**, then repeat the comparison.',
-                '采样噪声可能掩盖网格差异，不能据此判定收敛。')
-    if 'Quantity of interest (QoI)' in topics and re.search(r'percentage|percent reduction',data['question'],re.I):
-        evidence=json.dumps([data.get('profile'),data.get('references')],ensure_ascii=False).casefold()
-        if ('baseline' in plain and 'baseline' not in evidence and
-                re.search(r'\b(?:recorded|our|the|against)\b[^.\n]{0,60}\b(?:werner[\s–-]*wengle|wrles|dns|rans|standard wall function) baseline\b',plain)):
-            return ('I would need to **check the original comparison** before quoting a percentage.\n'
-                    'I would first verify the baseline, the **error metric** and the flow case, then report the relative change.',
-                    '具体基准、误差定义和百分比需查实验记录。')
-
-def trim_unsupported_detail(text,data):
-    """Keep verified claims when an answer adds unsupported specificity."""
-    topics={item['topic'] for item in data['technical_context']}
-    facts=[r['fact'] for r in data.get('profile',[])]
-    facts.extend(r['a'] for r in data.get('references',[]))
-    evidence='\n'.join(facts).casefold()
-    if 'Quantity of interest (QoI)' in topics and not re.search(r'(?:not|never) report|unreported|未报告',evidence):
-        text=re.sub(r"(?i)\bI (?:did not|didn['’]t|never) report (?:an? |the )?(?:exact |specific )?percentage[^.\n]*\.",
-                    'I would need to verify the **exact percentage**.',text)
-        text=text.replace('未报告具体百分比','具体百分比需核实')
-    if 'Werner–Wengle model' in topics:
-        comparison=r'(?:against|compared (?:to|with)|validated (?:on|using)|reference (?:was|is)) [^.\n]{0,45}(?:wall[- ]resolved (?:les|large eddy simulation)|wrles)'
-        if not re.search(comparison,evidence):
-            text=re.sub(r'(?im)(^I (?:assessed|evaluated|checked) [^.\n]+?) against (?:\*\*)?(?:wall[- ]resolved LES|WRLES)(?:\*\*)?(?: data)?(?=\.)',r'\1',text)
-    if 'Turbulent flow super-resolution' in topics and not re.search(r'ablat\w*[^.\n]{0,65}(?:attention|multi.scale)',evidence):
-        text=re.sub(r'(?i)(\bablation studies(?:\*\*)?) on (?:the )?(?:\*\*)?attention[^.\n]*(?=\.)',r'\1',text)
-    if 'POD vs DMD' in topics:
-        text=re.sub(r'(?i)DMD ranks by eigenvalue characteristics without a unique ordering',
-                    'DMD has no intrinsic ranking criterion',text)
-    return text
-
-
 def check_answer(text,data,final=False):
-    if data.get('technical_context') and data.get('technical_domain','cfd')=='cfd':
-        text=trim_unsupported_detail(text,data)
-        review=cfd_review(text,data)
-        if review and '[服务异常' not in text:
-            return review[0]+'\n中文要点：【本地技术库替代回答】'+review[1]
-        if any(item['topic']=='POD vs DMD' for item in data['technical_context']):
-            text=text.replace('The two methods rank structures differently.', 'DMD has no unique intrinsic mode ranking.')
-        if '中文要点' in text:
-            english,summary=text.split('中文要点',1)
-            summary=summary.replace('点wise','逐点').replace('凸包算例','凸起流算例')
-            if any(item['topic']=='wallShearStress' for item in data['technical_context']):
-                summary=summary.replace('运动学粘度单位','剪切应力输出量纲').replace('运动学黏度单位','剪切应力输出量纲')
-            text=english+'中文要点'+summary
-        if any(item['topic']=='Signed skin friction coefficient' for item in data['technical_context']):
-            text=re.sub(r'(?i)(\bdivid(?:e|ed|ing) by (?:\*\*)?)half (?:of )?(?:the )?(?:reference )?dynamic pressure\b',
-                        r'\1the reference dynamic pressure (0.5 ρ_ref U_ref²)',text)
-            text=re.sub(r' and state (?:that|the) formula explicitly(?=\.)','',text,flags=re.I)
     if data.get('technical_context'):
         text=re.sub(r'(?im)^[ \t]*(?:\*{1,2})?(?:speaking )?cue\s*[:：][^\n]*(?:\n|$)','',text)
         text=re.sub(r'(?im)^[ \t]*\*\*(?:mechanism|assumption|reason|application|evaluation focus|limits|[\w-]+ checks)[:：]\*\*[ \t]*','',text)

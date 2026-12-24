@@ -6,7 +6,7 @@
 
 Windows 双击 EXE 即可使用，无需安装 Python 或另下模型。英文转写、题库和语义检索可在本机离线使用。**支持联网接入 DeepSeek API**，配置自己的密钥后即可使用中文翻译、资料提取和 AI 参考回答。
 
-**1.3.0 免安装完整版** · Windows x64 · 单文件 EXE · 内置 Python、运行依赖、英文语音识别和 MiniLM 语义检索
+**1.3.1 免安装完整版** · Windows x64 · 单文件 EXE · 内置 Python、运行依赖、英文语音识别和 MiniLM 语义检索
 
 [**查看 GitHub 正式发布包**](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/latest) · [让 AI 下载整个项目](#让-ai-下载整个项目) · [使用引导](#使用引导) · [快速开始](#快速开始) · [隐私说明](PRIVACY.md) · [MIT](LICENSE)
 
@@ -94,11 +94,11 @@ python app/desktop.py
 
 ## 快速开始
 
-1. 在 Windows 10/11 x64 上打开 `PhD-Pilot-Community-1.3.0-Portable.exe`（约 365 MB，未签名）。无需安装 Python、下载模型或单独解压。首次启动会校验并展开内置文件，建议系统盘至少预留 1 GB，再次启动复用运行环境。
+1. 在 Windows 10/11 x64 上打开 `PhD-Pilot-Community-1.3.1-Portable.exe`（约 365 MB，未签名）。无需安装 Python、下载模型或单独解压。首次启动会校验并展开内置文件，建议系统盘至少预留 1 GB，再次启动复用运行环境。
 2. 打开「音频与检测」，选择会议使用的耳机，测试回环，点击「预热并检测语音模型」。没有独立显卡可使用 CPU。
 3. 预热完成后，获得许可再点击「开始采集」。英文转写和语义检索可离线运行。中文翻译、资料提取和 AI 回答使用 DeepSeek，需要网络和自己的 API 密钥。
 
-运行文件保存在 `%LOCALAPPDATA%\PhDPilotCommunity\portable\1.3.0-*`。关闭软件后若仅删除此版本运行目录，下次启动会从 EXE 重新解压。请保留上级目录中的题库和配置。
+运行文件保存在 `%LOCALAPPDATA%\PhDPilotCommunity\portable\1.3.1-*`。关闭软件后若仅删除此版本运行目录，下次启动会从 EXE 重新解压。请保留上级目录中的题库和配置。
 
 ## 第一次练习
 
@@ -117,7 +117,7 @@ python app/desktop.py
 | 个人资料库 | 已核实的个人事实 | 项目职责、实验条件和实际结果 |
 | 专业技术库 | 可复用的方法、术语和解释 | 交叉验证、网格收敛性、混杂因素 |
 
-内置通用研究方法和计算流体力学。其他专业可以从[示例格式](examples/README.md)开始制作 JSON 卡片。请把个人贡献留在资料库，避免随专业卡片一起导出。
+仅内置通用研究方法。其他专业可以从[示例格式](examples/README.md)开始制作 JSON 卡片。请把个人贡献留在资料库，避免随专业卡片一起导出。
 
 ## 音频与字幕排障
 
@@ -137,7 +137,7 @@ python app/desktop.py
 
 建议先选「仅本次使用」。检测连接会查询模型列表，具体可用模型以账户返回为准。启用云端模式需要确认，并可能产生费用。个人资料共享、问答共享、自动回答、片段预译和专业库共享默认关闭。详情见 [隐私说明](PRIVACY.md)。
 
-「查看依据」可检查生成回答时附带的参考内容。模型可能生成不准确的陈述，请自行核对数字、术语、个人贡献和引用。部分 CFD 表述有本地规则修订，不能替代学术审核。
+「查看依据」可检查生成回答时附带的参考内容。模型可能生成不准确的陈述，请自行核对数字、术语、个人贡献和引用。
 
 ### 数据保存在何处
 
@@ -175,7 +175,7 @@ py -3.12 -m venv .venv
 
 - `app/desktop.py` 为启动入口，`app/pilot.py` 管理会话和 UI。
 - `app/core.py`、`app/personal.py` 和 `app/retrieval.py` 负责云端请求与资料检索。
-- `app/subjects.py` 和 `app/cfd.py` 管理专业技术库。自定义格式见 [示例说明](examples/README.md)。
+- `app/subjects.py` 和 `app/technical.py` 管理专业技术库。自定义格式见 [示例说明](examples/README.md)。
 - `tests/` 使用临时目录、模拟设备和模拟 API。不会读取真实凭据，也不需要付费账户。
 
 </details>

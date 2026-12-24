@@ -7,6 +7,6 @@ LOCALAPPDATA="$PWD/build/mac-inputs" python -B portable/mac_models.py
 python -m PyInstaller --clean --noconfirm portable/mac.spec
 app="dist/PhD Pilot.app"
 QT_QPA_PLATFORM=offscreen "$app/Contents/MacOS/PhDPilot" --check
-zip="dist/PhD-Pilot-Community-1.3.0-macOS-$(uname -m).zip"
+zip="dist/PhD-Pilot-Community-1.3.1-macOS-$(uname -m).zip"
 ditto -c -k --sequesterRsrc --keepParent "$app" "$zip"
 shasum -a 256 "$zip" > "$zip.sha256"

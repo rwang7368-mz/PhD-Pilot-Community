@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 from urllib.parse import urlsplit
 
-CFD='计算流体力学（CFD）'
 GENERAL='通用研究方法'
 EXAMPLES=[
     dict(cat='研究设计',en='Research question',cn='研究问题',
@@ -76,8 +75,7 @@ class Catalog:
     def __init__(self,settings):
         self.settings=settings
         self.folder=Path(settings.fileName()).parent/'subjects'
-        self.packs={CFD:(json.loads(Path(__file__).with_name('cfd_cards.json').read_text(encoding='utf8'))),
-                    GENERAL:pack(GENERAL,EXAMPLES)[1]}
+        self.packs={GENERAL:pack(GENERAL,EXAMPLES)[1]}
         self.errors=[]
         self.paths={}
         self.originals=self.packs.copy()

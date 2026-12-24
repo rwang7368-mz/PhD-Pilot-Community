@@ -34,7 +34,6 @@ Thumbs.db
 *.log
 *.jsonl
 *.json
-!app/cfd_cards.json
 !examples/statistics.json
 config/
 models/

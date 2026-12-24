@@ -13,7 +13,7 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QDialog,QCheckBox,QFileDialog,QProgressBar
 from pilot import button,label,row,box,async_run
 
-VERSION='1.3.0'
+VERSION='1.3.1'
 REPO='rwang7368-mz/PhD-Pilot-Community'
 SITE='https://github.com/'+REPO+'/releases'
 LATEST='https://api.github.com/repos/'+REPO+'/releases/latest'

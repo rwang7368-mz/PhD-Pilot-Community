@@ -1,15 +1,11 @@
-"""Build one Universal 2 app from pinned, previously tested macOS 1.3.0 bundles."""
+"""Build one Universal 2 app from tested macOS 1.3.1 bundles."""
 import hashlib
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 
-DIGESTS = {
-    'arm64': 'b8c43b4847a818860be6420ea717cdfb70b26997dfda09c9bf8b51bc6fe13ff3',
-    'x86_64': '722da987151d523399c938e5cf9349e94d39fd12f3ba73c0bdd8896ed67bbb9f',
-}
-NAME = 'PhD-Pilot-Community-1.3.0-macOS-'
+NAME = 'PhD-Pilot-Community-1.3.1-macOS-'
 APP = 'PhD Pilot.app'
 MACH = {bytes.fromhex(x) for x in ('cffaedfe','cafebabe','cafebabf')}
 
@@ -65,9 +61,9 @@ def main():
     out.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(dir='dist') as temp:
         root=Path(temp)
-        for arch,sha in DIGESTS.items():
+        for arch in ('arm64','x86_64'):
             archive=Path('inputs')/(NAME+arch+'.zip')
-            assert checksum(archive)==sha,arch
+            assert checksum(archive)==archive.with_suffix('.zip.sha256').read_text().split()[0],arch
             run('ditto','-x','-k',archive,root/arch)
             binary=root/arch/APP/'Contents/MacOS/PhDPilot'
             binary.rename(binary.with_name('PhDPilot-'+arch))

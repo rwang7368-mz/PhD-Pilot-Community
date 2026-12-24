@@ -1,9 +1,6 @@
 name: Universal 2 verification
 on:
-  workflow_dispatch:
-  push:
-    branches: [build/mac-community-1.3.0]
-    paths: ['portable/universal.*','portable/verify-universal.sh','.github/workflows/universal.yml']
+  workflow_call:
 permissions:
   contents: read
   actions: read
@@ -20,14 +17,10 @@ jobs:
           python-version: '3.12'
       - uses: actions/download-artifact@v4
         with:
-          github-token: ${{ github.token }}
-          run-id: '51592128145'
           name: PhDPilot-macos-15-intel
           path: inputs
       - uses: actions/download-artifact@v4
         with:
-          github-token: ${{ github.token }}
-          run-id: '51593885203'
           name: PhDPilot-macos-26
           path: inputs
       - name: Combine native libraries and sign locally

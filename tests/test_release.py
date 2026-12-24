@@ -12,7 +12,7 @@ sys.path.insert(0,str(ROOT/'app'))
 os.environ['QT_QPA_PLATFORM']='offscreen'
 with tempfile.TemporaryDirectory() as isolated, patch.dict(os.environ,LOCALAPPDATA=isolated):
     import desktop
-    from desktop import core, pilot, cfd, DeepPilot, QApplication
+    from desktop import core, pilot, technical, DeepPilot, QApplication
     import subjects
     assert core.ROOT==Path(isolated)/'PhDPilotCommunity'
 
@@ -43,13 +43,14 @@ class Release(unittest.TestCase):
         w=self.w
         self.assertEqual(core.CREDENTIAL,'PhD Pilot Community / DeepSeek')
         self.assertFalse(w.bank.rows or w.profile.entries or w.supervisors or w.turns)
-        self.assertFalse(w.cloud_allowed or w.cfd.enabled or w.stop_event or w.mentor_share)
+        self.assertFalse(w.cloud_allowed or w.technical.enabled or w.stop_event or w.mentor_share)
         for option in (w.share,w.profile_share,w.auto,w.simultaneous):
             self.assertFalse(option.isChecked())
         self.assertEqual(w.context_mode.currentIndex(),1)
         self.assertEqual(w.mode.currentIndex(),1)
-        self.assertEqual(w.cfd.subject,subjects.GENERAL)
-        self.assertEqual(len(w.cfd.cards),4)
+        self.assertEqual(list(w.technical.catalog.packs),[subjects.GENERAL])
+        self.assertEqual(w.technical.subject,subjects.GENERAL)
+        self.assertEqual(len(w.technical.cards),4)
         self.assertTrue(desktop.ROCKET.is_file())
         for i in range(4):
             w.goto(i)
@@ -74,13 +75,13 @@ class Release(unittest.TestCase):
     def test_technical_library(self):
         w=self.w
         name,cards=subjects.read(ROOT/'examples'/'statistics.json')
-        w.cfd.catalog.install(name,cards)
-        w.cfd.activate(name)
-        self.assertEqual(w.cfd.matches(pilot.retrieval.Query(cards[0]['q']))[0][1]['a'],cards[0]['a'])
-        w.cfd.activate(subjects.CFD)
-        self.assertEqual(len(w.cfd.cards),60)
-        w.cfd.toggle(True)
-        self.assertFalse(cfd.Library(w.ai_settings).enabled)
+        w.technical.catalog.install(name,cards)
+        w.technical.activate(name)
+        self.assertEqual(w.technical.matches(pilot.retrieval.Query(cards[0]['q']))[0][1]['a'],cards[0]['a'])
+        w.technical.activate(subjects.GENERAL)
+        self.assertEqual(len(w.technical.cards),4)
+        w.technical.toggle(True)
+        self.assertFalse(technical.Library(w.ai_settings).enabled)
         self.assertFalse(w.profile.entries or w.bank.rows)
 
 

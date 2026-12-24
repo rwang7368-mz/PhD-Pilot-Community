@@ -2,7 +2,6 @@
 from PySide6.QtWidgets import QFormLayout,QInputDialog
 from PySide6.QtCore import Qt
 import subjects
-import re
 from pathlib import Path
 
 from PySide6.QtWidgets import (QCheckBox,QComboBox,QDialog,QLineEdit,QListWidget,QFileDialog,QMessageBox,
@@ -17,13 +16,12 @@ class Library:
     def __init__(self,settings):
         self.settings=settings
         self.enabled=False
-        self.local=settings.value('cfd_local',True,type=bool)
+        self.local=settings.value('technical_local',settings.value('cfd_local',True,type=bool),type=bool)
         self.catalog=subjects.Catalog(settings)
         self.activate(self.catalog.selected)
 
     def activate(self,name):
         self.subject=name
-        self.is_cfd=name==subjects.CFD
         self.cards=self.catalog.packs[name]
         self.answers={r['a'] for cards in self.catalog.packs.values() for r in cards}
         self.index=core.Index([(r['id'],r['q'],r['a']) for r in self.cards],
@@ -54,7 +52,7 @@ class Library:
 
     def toggle_local(self,checked):
         self.local=checked
-        self.settings.setValue('cfd_local',checked)
+        self.settings.setValue('technical_local',checked)
         self.settings.sync()
         if checked:
             self.start()
@@ -70,37 +68,8 @@ class Library:
                 return [(1.,r)]
         if query.intro:
             return []
-        if not self.is_cfd:
-            return [(h.score,self.cards[h.index]) for h in self.index.questions(query)
-                    if h.score>=.56 or (h.score>=.36 and terms & self.terms[h.index])][:2]
-        if not query.history and terms and terms <= {'validate','validated','validation','evaluate','evaluated','evaluation','test','tested','testing'}:
-            return []
-        aliases=[(r'\by(?:\+|⁺| plus\b)','Wall units and y+'),
-                 (r'\b(?:percentage|percent|relative)\b.*\b(?:reduction|improvement|error)\b','Quantity of interest (QoI)'),
-                 (r'werner[\s–-]*wengle','Werner–Wengle model'),
-                 (r'\bunseen (?:bump|geometr\w*|shape\w*)','Geometry holdout'),
-                 (r'\bwall\s*shear\s*stress\b','wallShearStress'),
-                 (r'\bskin friction coefficient','Signed skin friction coefficient'),
-                 (r'\bgrid convergence\b','Grid convergence'),
-                 (r'\b(?:statistical|sampling) uncertainty','Sampling uncertainty'),
-                 (r'\b(?:soft|hard) gating','Hard vs soft gating')]
-        priority=[r for pattern,name in aliases if re.search(pattern,direct)
-                  for r in self.cards if r['en']==name]
-        if priority:
-            return [(.95,r) for r in priority[:2]]
-        hits=self.index.questions(query)
-        out=[]
-        for h in hits:
-            r=self.cards[h.index]
-            overlap=terms & self.terms[h.index]
-            if not overlap or h.score<.38:
-                continue
-            if len(overlap)==1 and h.score<.51 and not overlap & set(retrieval.tokens(r['en']+' '+r['cn'])):
-                continue
-            if out and h.score<max(.48,out[0][0]-.09):
-                continue
-            out.append((h.score,r))
-        return out[:2]
+        return [(h.score,self.cards[h.index]) for h in self.index.questions(query)
+                if h.score>=.56 or (h.score>=.36 and terms & self.terms[h.index])][:2]
 
     def attach(self,data,details,matches):
         # Users may have imported the previously distributed JSON as personal QA.
@@ -113,42 +82,7 @@ class Library:
             details['technical_sources']=[r['source'] for _,r in matches]
             details['technical_notes']=[r['note'] for _,r in matches if r['note']]
             data['technical_context']=[dict(topic=r['en'],question=r['q'],example=r['a']) for _,r in matches]
-            if not self.is_cfd:
-                data['technical_domain']='general'
-                return
-            # Avoid sending unrelated personal material for purely technical questions.
-            words=set(retrieval.tokens(' '.join([data['question'],*data.get('prior_questions',[])])))
-            words-=retrieval.GENERIC | set('flow test testing evaluate training prediction result check data compare turbulence turbulent field error different improve include combine statistical accurate guarantee matching long'.split())
-            def related(text):
-                return bool(words.intersection(retrieval.tokens(text)))
-            if words and 'references' in data:
-                keep=[(x,y) for x,y in zip(data['references'],details['qa_why']) if related(x['q']+' '+x['a'])]
-                data['references']=[x for x,y in keep]
-                details['qa_why']=[y for x,y in keep]
-            if words and 'profile' in data:
-                keep=[(x,y) for x,y in zip(data['profile'],details['why']) if x['role']=='background' or related(x['fact'])]
-                data['profile']=[x for x,y in keep]
-                details['why']=[y for x,y in keep]
-            caveats={
-                'Werner–Wengle model':'Describe only the documented coupling and validation. Omit ALL assertions about replacement, retention, blending, implementation order and code unless explicitly documented. Silence is not evidence either way.',
-                'Galilean invariance':'A change in predicted stress can reveal a failure of model invariance as well as input-processing or numerical errors.',
-                'Matching height':'Resolve energetic eddies where model assumptions hold. A log layer may be absent in separated flow. Hold the grid fixed when varying height.',
-                'Wall units and y+':'Define y+ = y u_tau / nu. Near separation, local shear approaches zero so y+ collapses even at fixed spacing. It remains defined but is a poor resolution indicator.',
-                'Signed skin friction coefficient':'Fix the reference tangent before inspecting flow reversal. Verify traction sign and field units first. Use Cf = signed traction / q_ref where q_ref = 0.5 rho_ref U_ref^2 is already the full reference dynamic pressure. State this formula explicitly.',
-                'POD vs DMD':'POD orders variance under the chosen norm. DMD eigenvalues encode frequency and growth, with no unique mode ranking.',
-                'A priori vs a posteriori':'Use the phrases an a priori test and an a posteriori test. Generalisation also requires held-out cases.',
-                'Grid convergence':'If grid differences are smaller than sampling uncertainty the test is inconclusive, never proof of convergence. Extend averaging and repeat refinement at controlled time-step error.',
-                'Sampling uncertainty':'Discard transients, use sufficiently long weakly correlated blocks. Overlapping uncertainty intervals do not establish convergence.',
-                'Quantity of interest (QoI)':'For missing percentages, describe what baseline, metric and case need checking. Do not infer how the applicant assessed the result.',
-                'Energy spectrum':'Shell-averaged energy does not determine individual modal amplitudes or phases.',
-                'Separation and reattachment':'Specify a statistically two-dimensional mean flow and a fixed downstream tangent. Use mean tangential stress sign changes and mean streamlines.',
-                'Turbulent flow super-resolution':'Testing or comparing multiple scales does not establish success. Report the checks performed, not unsupported outcomes.',
-                'Physics-informed residuals':'Residual penalties encourage consistency, without guaranteeing exact conservation or measured improvement.',
-                'Sparsity-promoting DMD (SpDMD)':'Sparsity selects modes by penalising amplitudes. Refinement goals are not proof of structure preservation.',
-            }
-            for entry in data['technical_context']:
-                if entry['topic'] in caveats:
-                    entry['qualification']=caveats[entry['topic']]
+            data['technical_domain']='general'
 
     def complete_summary(self,text,data,notes=None):
         if not text.strip() or '中文要点' in text or '[服务异常' in text or '[已停止]' in text:
@@ -164,7 +98,7 @@ class Library:
 class Browser(QDialog):
     def __init__(self,owner):
         super().__init__(owner)
-        self.lib=owner.cfd
+        self.lib=owner.technical
         self.setWindowTitle('专业技术库 · PhD Pilot')
         self.resize(940,640)
         layout=box(self,pad=18)

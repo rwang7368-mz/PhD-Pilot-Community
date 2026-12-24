@@ -7,7 +7,7 @@ import threading
 import unittest
 from pathlib import Path
 from unittest.mock import patch,Mock
-from test_release import desktop,core,pilot,subjects,cfd,DeepPilot,QApplication
+from test_release import desktop,core,pilot,subjects,technical,DeepPilot,QApplication
 import updates,mac_audio
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QLineEdit,QComboBox,QPushButton,QPlainTextEdit,QInputDialog,QMessageBox
@@ -26,7 +26,7 @@ class Features(unittest.TestCase):
         self.addCleanup(self.w.close)
 
     def test_create_edit_restart_delete(self):
-        b=cfd.Browser(self.w)
+        b=technical.Browser(self.w)
         with patch.object(QInputDialog,'getText',return_value=('医学',True)):
             b.create_subject()
         self.assertEqual(b.lib.cards,[])
@@ -41,26 +41,36 @@ class Features(unittest.TestCase):
         with patch.object(QMessageBox,'warning',side_effect=AssertionError): b.card_dialog(False)
         self.assertEqual(b.lib.cards[0]['cat'],'研究方法')
         b.commit_cards([dict(b.lib.cards[0],a='Edited')],0)
-        lib=cfd.Library(self.w.ai_settings)
+        lib=technical.Library(self.w.ai_settings)
         self.assertEqual(lib.subject,'医学')
         self.assertEqual(lib.matches(pilot.retrieval.Query('What is a control group?'))[0][1]['a'],'Edited')
         with self.assertRaises(ValueError):
             lib.catalog.save('医学',lib.cards*2)
         with patch.object(QMessageBox,'question',return_value=QMessageBox.Yes):
             b.remove_card()
-        self.assertEqual(cfd.Library(self.w.ai_settings).cards,[])
+        self.assertEqual(technical.Library(self.w.ai_settings).cards,[])
         self.assertFalse(self.w.bank.rows)
         self.assertIn('专业技术库',[x[0] for x in desktop.Guide(self.w,desktop.icon,'audio').steps])
 
+    def test_removed_subject_fallback(self):
+        settings=self.w.ai_settings
+        self.w.technical.catalog.install('Example',[dict(q='Topic',a='Answer')])
+        settings.setValue('technical_subject','Retired subject')
+        lib=technical.Library(settings)
+        self.assertEqual(lib.subject,subjects.GENERAL)
+        self.assertEqual(list(lib.catalog.originals),[subjects.GENERAL])
+        lib.activate('Example')
+        self.assertEqual(lib.cards[0]['a'],'Answer')
+
     def test_custom_builtin_and_export(self):
-        c=self.w.cfd.catalog
-        c.save(subjects.CFD,c.packs[subjects.CFD]+[dict(q='New topic',a='New answer')])
-        self.assertEqual(len(subjects.Catalog(self.w.ai_settings).packs[subjects.CFD]),61)
-        self.assertEqual(len(c.originals[subjects.CFD]),60)
+        c=self.w.technical.catalog
+        c.save(subjects.GENERAL,c.packs[subjects.GENERAL]+[dict(q='New topic',a='New answer')])
+        self.assertEqual(len(subjects.Catalog(self.w.ai_settings).packs[subjects.GENERAL]),5)
+        self.assertEqual(len(c.originals[subjects.GENERAL]),4)
         with self.assertRaises(ValueError):
             c.install(' ',[])
         with self.assertRaises(ValueError):
-            c.install(subjects.CFD,[])
+            c.install(subjects.GENERAL,[])
         c.install('Example',[])
         self.assertEqual(subjects.read(c.paths['Example']),('Example',[]))
 

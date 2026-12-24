@@ -51,10 +51,8 @@ GROUPS=(
     'ablation remove removing 消融',
     'frequency spectral spectrum 频谱 频域',
     'network neural 神经 网络',
-    'turbulence turbulent 湍流',
     'loss objective 损失',
     'simulation numerical computational 模拟 仿真',
-    'cfd computational fluid dynamics 流体 力学',
 )
 RELATED={term:set(group.split())-{term} for group in GROUPS for term in group.split()}
 

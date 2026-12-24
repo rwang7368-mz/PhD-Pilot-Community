@@ -29,6 +29,8 @@ with tempfile.TemporaryDirectory() as tmp:
     app=desktop.QApplication([])
     with patch.object(core,'keyring',return_value=''),patch.object(speech,'devices',return_value=([],[])),patch.object(desktop.pilot,'async_run',lambda f:f()):
         w=desktop.DeepPilot(Path(tmp))
+        assert list(w.technical.catalog.packs)==[desktop.technical.subjects.GENERAL]
+        print('General library only',flush=True)
         w.show()
         w.show_startup_guide()
         app.processEvents()

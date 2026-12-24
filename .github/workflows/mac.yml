@@ -5,13 +5,13 @@ on:
     branches: [build/mac-community-1.3.0]
 permissions:
   contents: read
+  actions: read
 jobs:
   mac:
-    if: "!contains(github.event.head_commit.message, '[universal2]')"
     strategy:
       fail-fast: false
       matrix:
-        runner: ${{ fromJSON(contains(github.event.head_commit.message, '[arm64-only]') && '["macos-26"]' || '["macos-15","macos-15-intel"]') }}
+        runner: [macos-26, macos-15-intel]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
@@ -51,7 +51,7 @@ jobs:
       - name: Archive application
         run: |
           cd dist
-          zip="PhD-Pilot-Community-1.3.0-macOS-$(uname -m).zip"
+          zip="PhD-Pilot-Community-1.3.1-macOS-$(uname -m).zip"
           ditto -c -k --sequesterRsrc --keepParent "PhD Pilot.app" "$zip"
           shasum -a 256 "$zip" > "$zip.sha256"
       - uses: actions/upload-artifact@v4
@@ -59,3 +59,6 @@ jobs:
           name: PhDPilot-${{ matrix.runner }}
           path: dist/PhD-Pilot-Community-*-macOS-*.zip*
           if-no-files-found: error
+  universal:
+    needs: mac
+    uses: ./.github/workflows/universal.yml
