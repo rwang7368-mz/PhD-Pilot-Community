@@ -749,7 +749,9 @@ if __name__=='__main__':
         from ctypes import windll, c_wchar_p
         windll.shell32.SetCurrentProcessExplicitAppUserModelID(c_wchar_p(APP_ID))
     if sys.platform=='darwin' and '--check' in sys.argv:
-        import tempfile
+        import faulthandler, tempfile, traceback
+        faulthandler.dump_traceback_later(75,exit=True)
+        print('macOS check: loading models',flush=True)
         from unittest.mock import patch
         import speech, get_model, pyaudio, keyring.backends.macOS
         import numpy as np
@@ -760,13 +762,20 @@ if __name__=='__main__':
             idx=core.Index([(1,'What is a baseline?','Example')])
             idx.build()
             assert idx.matrix.shape==(1,384)
+            print('macOS check: decoder, VAD and semantic index OK',flush=True)
             app=QApplication([])
+            app.setStyle('Fusion')
+            app.setStyleSheet(skin(False))
             with patch.object(core,'keyring',return_value=''),patch.object(speech,'devices',return_value=([],[])),patch.object(pilot,'async_run',lambda f:f()):
                 win=DeepPilot(Path(tmp))
+                print('macOS check: main window OK',flush=True)
                 win.show_startup_guide()
                 win.guide.select(4)
                 app.processEvents()
+                print('macOS check: guide OK',flush=True)
                 win.close()
+        faulthandler.cancel_dump_traceback_later()
+        print('macOS self-test passed',flush=True)
         sys.exit(0)
     app=QApplication(sys.argv)
     app.setWindowIcon(QIcon(str(ROCKET)))
