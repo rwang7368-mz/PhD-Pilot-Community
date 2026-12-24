@@ -1,6 +1,13 @@
 """PhD Pilot Community desktop entry point."""
-from pathlib import Path
 import sys
+
+# The frozen macOS interpreter also launches multiprocessing tracker processes.
+# Route their internal arguments before importing Qt or running desktop startup.
+if __name__=='__main__' and sys.platform=='darwin' and getattr(sys,'frozen',False):
+    import multiprocessing
+    multiprocessing.freeze_support()
+
+from pathlib import Path
 import json
 import time
 
@@ -749,7 +756,7 @@ if __name__=='__main__':
         from ctypes import windll, c_wchar_p
         windll.shell32.SetCurrentProcessExplicitAppUserModelID(c_wchar_p(APP_ID))
     if sys.platform=='darwin' and '--check' in sys.argv:
-        import faulthandler, tempfile, traceback
+        import faulthandler, tempfile
         faulthandler.dump_traceback_later(75,exit=True)
         print('macOS check: loading models',flush=True)
         from unittest.mock import patch
@@ -774,6 +781,10 @@ if __name__=='__main__':
                 app.processEvents()
                 print('macOS check: guide OK',flush=True)
                 win.close()
+                win.deleteLater()
+                app.sendPostedEvents(None,QEvent.DeferredDelete)
+                app.quit()
+            del win, idx
         faulthandler.cancel_dump_traceback_later()
         print('macOS self-test passed',flush=True)
         sys.exit(0)

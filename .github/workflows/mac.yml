@@ -40,7 +40,13 @@ jobs:
         timeout-minutes: 3
         run: |
           file "dist/PhD Pilot.app/Contents/MacOS/PhDPilot"
-          QT_QPA_PLATFORM=offscreen "dist/PhD Pilot.app/Contents/MacOS/PhDPilot" --check
+          export QT_QPA_PLATFORM=offscreen
+          "dist/PhD Pilot.app/Contents/MacOS/PhDPilot" --check &
+          pid=$!
+          (sleep 35; if kill -0 "$pid" 2>/dev/null; then ps -axo pid,ppid,command | grep 'Contents/MacOS/PhDPilot' | cut -c 1-230; sample "$pid" 1 -file /tmp/pilot-sample; head -70 /tmp/pilot-sample; fi) &
+          diag=$!
+          wait "$pid"
+          kill "$diag" 2>/dev/null || true
       - name: Archive application
         run: |
           cd dist
