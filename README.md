@@ -2,17 +2,17 @@
 
 # PhD Pilot Community
 
-**在 Windows 上进行英文面试实时翻译程序。**
+**英文面试实时翻译程序 · Windows 免安装版与 macOS 实验版**
 
-双击 EXE 即可使用，无需安装 Python 或另下模型。英文转写、题库和语义检索可在本机离线使用。**支持联网接入 DeepSeek API**，配置自己的密钥后即可使用中文翻译、资料提取和 AI 参考回答。
+Windows 双击 EXE 即可使用，无需安装 Python 或另下模型。英文转写、题库和语义检索可在本机离线使用。**支持联网接入 DeepSeek API**，配置自己的密钥后即可使用中文翻译、资料提取和 AI 参考回答。
 
-**1.2.2 免安装完整版** · Windows x64 · 单文件 EXE · 内置 Python、运行依赖、英文语音识别和 MiniLM 语义检索
+**1.3.0 免安装完整版** · Windows x64 · 单文件 EXE · 内置 Python、运行依赖、英文语音识别和 MiniLM 语义检索
 
-[**下载 Windows 免安装完整版 EXE**](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/download/v1.2.2/PhD-Pilot-Community-1.2.2-Portable.exe) · [让 AI 下载整个项目](#让-ai-下载整个项目) · [使用引导](#使用引导) · [快速开始](#快速开始) · [隐私说明](PRIVACY.md) · [MIT](LICENSE)
+[**查看 GitHub 正式发布包**](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/latest) · [让 AI 下载整个项目](#让-ai-下载整个项目) · [使用引导](#使用引导) · [快速开始](#快速开始) · [隐私说明](PRIVACY.md) · [MIT](LICENSE)
 
 ![实时面试主界面，展示中英字幕、会话记录及分段参考回答](docs/interview.png)
 
-PhD Pilot provides real-time English transcription and optional Chinese translation for interviews on Windows. Speech recognition runs locally. Translation and AI answer drafts require your own DeepSeek API key.
+PhD Pilot provides real-time English transcription and optional Chinese translation for interviews on Windows and experimental macOS builds. Speech recognition runs locally. Translation and AI answer drafts require your own DeepSeek API key.
 
 <details>
 <summary>查看 9 秒动态演示与字幕浮窗</summary>
@@ -35,9 +35,38 @@ PhD Pilot provides real-time English transcription and optional Chinese translat
 
 免安装完整版不含个人资料或 API 密钥。首次启动为本地模式。请只在获得参与方许可、且符合面试或会议规则时使用录音、转写和 AI 辅助功能。
 
+## 更新与数据保留
+
+打开侧栏「检查更新」，可立即检查，也可以勾选启动时每天检查一次（默认关闭）。仅查询本仓库 GitHub 最新正式版。新版本会显示在侧栏。选择「下载新版」并指定新文件名，程序按 GitHub 返回的大小及 SHA256 校验后才保存，不会自动运行或覆盖现有文件。缺少对应架构的安装包或校验值时，可打开发布页查看。校验不能替代发布者签名。若 Windows 智能应用控制拦截未签名文件，请保留安全设置，查看源码运行说明。
+
+退出旧版后用同一系统账户运行新社区版，原题库、个人资料、导师设置、专业库和设备偏好会继续使用。升级前建议关闭程序并备份整个数据目录。仅本次使用的密钥与共享授权不会跨会话保存。个人版、其他账户及不同电脑之间不自动同步。首次使用新功能需先运行含更新入口的版本。
+
+## 自定义专业
+
+在「专业技术库」选择「新建专业」，例如材料科学。点击「添加技术卡」，方向可输入新名称或选择已有项。填写问题或标题与回答或知识内容，按需补充中英文术语、备注和文献链接。保存后立即用于当前专业检索。编辑内置专业会保存本机副本。切换专业不会清空其他卡片，导出 JSON 可备份当前库。按 F1 查看第 5 页操作示例。
+
+## macOS 实验版
+
+Mac 带模型源码包已含英文和语义模型，下面的校验脚本会直接复用。普通源码包首次运行校验脚本时需下载模型。源码运行建议使用原生架构的 Python 3.12、Homebrew 及命令行开发工具。进入仓库根目录后运行
+
+```bash
+brew install portaudio
+python3.12 -m venv .venv
+source .venv/bin/activate
+export CFLAGS="-I$(brew --prefix portaudio)/include"
+export LDFLAGS="-L$(brew --prefix portaudio)/lib"
+python -m pip install -r requirements.txt
+python portable/mac_models.py
+python app/desktop.py
+```
+
+英文识别使用 CPU。转写会议声音需另装 [BlackHole 2ch](https://github.com/ExistentialAudio/BlackHole)。在「音频 MIDI 设置」创建多输出设备，勾选耳机和 BlackHole 2ch，将其设为系统和会议输出。请勿把会议麦克风设成 BlackHole。允许终端或应用使用麦克风。在应用中选择 BlackHole 2ch 并检测回环，个人麦克风可关闭。测试音和麦克风回放走系统默认输出。请先确认输出为耳机。未安装虚拟设备时可用文字功能。
+
+资料保存在 `~/Library/Application Support/PhDPilotCommunity`，持久密钥使用系统钥匙串。Mac 应用构建需在上述环境安装 `python -m pip install 'pyinstaller>=6.12,<7' pillow` 后执行 `bash portable/build-mac.sh`。也可手动运行 GitHub Actions 的 Build macOS Community 工作流。两种架构独立构建、运行自检、生成 ZIP，不自动发布。构建未配置 Apple Developer ID 签名或公证，分发前须在真机验证权限、回环与启动。仅在发布页有相应资产时提供下载。
+
 ## 让 AI 下载整个项目
 
-将下面的提示词复制给能联网、操作本机文件的 AI 助手。它会同时下载完整源码和对应的 Windows 免安装完整版。只想使用软件时，可以直接点击页首的 EXE 链接。
+将下面的提示词复制给能联网、操作本机文件的 AI 助手。它会同时下载完整源码和对应的 Windows 免安装完整版。只想使用软件时，可以直接在页首发布页选择对应的 EXE。
 
 ```text
 请帮我把 PhD Pilot Community 的完整 Git 仓库和最新稳定版本的 Windows x64 免安装完整版 EXE 下载到本机。
@@ -51,7 +80,7 @@ PhD Pilot provides real-time English transcription and optional Chinese translat
 
 ## 使用引导
 
-启动时会打开五页使用引导。可以按「下一步」顺序阅读，也可以点击顶部标签，直接查看音频设置、翻译与 AI、准备资料或浮窗操作。
+启动时会打开六页使用引导。可以按「下一步」顺序阅读，也可以点击顶部标签，直接查看音频设置、翻译与 AI、准备资料、专业技术库或浮窗操作。
 
 ![使用引导首页，底部提供下次启动时显示、跳过本次和翻页按钮](docs/guide.png)
 
@@ -65,11 +94,11 @@ PhD Pilot provides real-time English transcription and optional Chinese translat
 
 ## 快速开始
 
-1. 在 Windows 10/11 x64 上打开 `PhD-Pilot-Community-1.2.2-Portable.exe`（约 365 MB，未签名）。无需安装 Python、下载模型或单独解压。首次启动会校验并展开内置文件，建议系统盘至少预留 1 GB，再次启动复用运行环境。
+1. 在 Windows 10/11 x64 上打开 `PhD-Pilot-Community-1.3.0-Portable.exe`（约 365 MB，未签名）。无需安装 Python、下载模型或单独解压。首次启动会校验并展开内置文件，建议系统盘至少预留 1 GB，再次启动复用运行环境。
 2. 打开「音频与检测」，选择会议使用的耳机，测试回环，点击「预热并检测语音模型」。没有独立显卡可使用 CPU。
 3. 预热完成后，获得许可再点击「开始采集」。英文转写和语义检索可离线运行。中文翻译、资料提取和 AI 回答使用 DeepSeek，需要网络和自己的 API 密钥。
 
-运行文件保存在 `%LOCALAPPDATA%\PhDPilotCommunity\portable\1.2.2-*`。关闭软件后若仅删除此版本运行目录，下次启动会从 EXE 重新解压。请保留上级目录中的题库和配置。
+运行文件保存在 `%LOCALAPPDATA%\PhDPilotCommunity\portable\1.3.0-*`。关闭软件后若仅删除此版本运行目录，下次启动会从 EXE 重新解压。请保留上级目录中的题库和配置。
 
 ## 第一次练习
 
@@ -112,7 +141,7 @@ PhD Pilot provides real-time English transcription and optional Chinese translat
 
 ### 数据保存在何处
 
-默认数据目录为 `%LOCALAPPDATA%\PhDPilotCommunity`。本地数据库和设置没有应用层加密，删除 EXE 不会清除它们。请勿将该目录提交到 Git。选择保存密钥时，程序使用 Windows 凭据管理器。
+Windows 默认数据目录为 `%LOCALAPPDATA%\PhDPilotCommunity`。本地数据库和设置没有应用层加密，删除 EXE 不会清除它们。请勿将该目录提交到 Git。选择保存密钥时，程序使用 Windows 凭据管理器。
 
 云端翻译会发送英文文本。资料提取需另行确认，会发送所选材料的正文。上传前请移除不需处理的个人信息和未公开数据。详见[联网行为与清理方法](PRIVACY.md)。
 

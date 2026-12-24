@@ -1,4 +1,6 @@
 """Subject-specific technical examples, isolated from the applicant's SQLite data."""
+from PySide6.QtWidgets import QFormLayout,QInputDialog
+from PySide6.QtCore import Qt
 import subjects
 import re
 from pathlib import Path
@@ -58,11 +60,13 @@ class Library:
             self.start()
 
     def matches(self,query):
+        if not self.cards:
+            return []
         terms=query.specific-set('data result training experience academic interest goal field use challenge limit limitation important different difference main'.split())
         # Preserve explicit technical terms when previous questions have high semantic overlap.
         direct=query.question.casefold()
         for r in self.cards:
-            if direct in (r['q'].casefold(),r['en'].casefold(),r['cn']):
+            if direct in (r['q'].casefold(),r['en'].casefold(),r['cn'].casefold()):
                 return [(1.,r)]
         if query.intro:
             return []
@@ -169,8 +173,10 @@ class Browser(QDialog):
         self.subject=QComboBox()
         self.subject.addItems(list(self.lib.catalog.packs))
         self.subject.setCurrentText(self.lib.subject)
-        self.subject.setMaximumWidth(380)
-        layout.addLayout(row(label('当前专业','accent'),self.subject,None,
+        self.subject.setMaximumWidth(340)
+        self.subject.setMinimumContentsLength(14)
+        self.subject.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        layout.addLayout(row(label('当前专业','accent'),self.subject,button('新建专业',self.create_subject),None,
                              button('导出当前库',self.export_pack),button('导入专业库',self.import_pack,'cta')))
         if self.lib.catalog.errors:
             layout.addWidget(label('部分专业库无法加载，请核对当前选择和文件格式。','muted'))
@@ -178,6 +184,7 @@ class Browser(QDialog):
         self.search.setClearButtonEnabled(True)
         self.search.setPlaceholderText('搜索中英文术语、问题、回答或提示')
         self.group=QComboBox()
+        self.group.setMaximumWidth(220)
         self.group.addItems(['全部方向',*dict.fromkeys(r['cat'] for r in self.lib.cards)])
         filters=box(horizontal=True)
         filters.addWidget(self.search,1)
@@ -205,6 +212,12 @@ class Browser(QDialog):
         right.addWidget(self.note)
         right.addWidget(self.source)
         right.addLayout(row(self.copy,None,button('关闭',self.accept,'cta')))
+        for widget in (self.topic,self.question,self.note,self.source):
+            widget.setTextFormat(Qt.PlainText)
+        self.edit_btn=button('编辑',lambda:self.card_dialog(True))
+        self.remove_btn=button('删除',self.remove_card)
+        layout.addLayout(row(button('添加技术卡',lambda:self.card_dialog(False),'cta'),self.edit_btn,self.remove_btn,None,
+                             label('保存后立即用于当前专业检索','muted')))
         self.local=QCheckBox('在面试回答候选中显示当前专业的技术示例')
         self.local.setChecked(self.lib.local)
         self.local.toggled.connect(self.lib.toggle_local)
@@ -267,10 +280,12 @@ class Browser(QDialog):
         self.display(self.list.currentRow())
 
     def display(self,i):
-        r=self.rows[i] if i>=0 else None
+        r=self.rows[i] if 0<=i<len(self.rows) else None
+        self.edit_btn.setEnabled(bool(r))
+        self.remove_btn.setEnabled(bool(r))
         self.copy.setEnabled(bool(r and r['source'][1]))
         self.topic.setText(r['en'] if r else '未找到匹配条目')
-        self.question.setText(r['q'] if r else '请更换关键词或方向。')
+        self.question.setText(r['q'] if r else ('请更换关键词或方向。' if self.lib.cards else '点击下方「添加技术卡」，输入问题和知识内容。'))
         self.answer.setPlainText(r['a'] if r else '')
         self.note.setText(r['note'] if r else '')
         self.source.setText('延伸阅读 · '+r['source'][0] if r and r['source'][0] else '')
@@ -279,3 +294,77 @@ class Browser(QDialog):
     def copy_url(self):
         QApplication.clipboard().setText(self.rows[self.list.currentRow()]['source'][1])
         self.copy.setText('已复制')
+
+    def create_subject(self):
+        name,ok=QInputDialog.getText(self,'新建专业','专业名称（例如 材料科学，最多 48 个字符）')
+        if not ok:
+            return
+        name=name.strip()
+        try:
+            self.lib.catalog.install(name,[])
+        except (ValueError,OSError) as exc:
+            return QMessageBox.warning(self,'未创建',str(exc))
+        self.subject.addItem(name)
+        self.subject.setCurrentText(name)
+
+    def commit_cards(self,rows,i):
+        self.lib.catalog.save(self.lib.subject,rows)
+        self.switch(self.lib.subject)
+        self.list.setCurrentRow(min(i,len(rows)-1))
+
+    def remove_card(self):
+        i=self.list.currentRow()
+        if i<0 or QMessageBox.question(self,'删除技术卡','从当前专业删除这张卡片？',QMessageBox.Yes|QMessageBox.No,QMessageBox.No)!=QMessageBox.Yes:
+            return
+        rows=list(self.lib.cards)
+        pos=rows.index(self.rows[i])
+        rows.pop(pos)
+        try:
+            self.commit_cards(rows,pos)
+        except (ValueError,OSError) as exc:
+            QMessageBox.warning(self,'未删除',str(exc))
+
+    def card_dialog(self,editing):
+        d=QDialog(self)
+        d.setWindowTitle(('编辑' if editing else '添加')+'技术卡 · '+self.lib.subject)
+        d.resize(610,530)
+        form=QFormLayout(d)
+        rows=list(self.lib.cards)
+        old=self.rows[self.list.currentRow()] if editing else {}
+        src=old.get('source',['',''])
+        fields={}
+        for key,title in [('cat','方向'),('cn','中文名称'),('en','英文术语'),('q','问题 / 标题 *'),
+                          ('a','回答 / 知识内容 *'),('note','补充说明'),('ref','参考文献'),('url','链接')]:
+            if key=='cat':
+                x=QComboBox()
+                x.setEditable(True)
+                x.addItems(list(dict.fromkeys(r['cat'] for r in rows)))
+                x.setCurrentText(old.get(key,self.group.currentText() if self.group.currentIndex() else '未分类'))
+            elif key=='a':
+                x=QPlainTextEdit()
+                x.setPlainText(old.get(key,''))
+                x.setMinimumHeight(120)
+            else:
+                x=QLineEdit()
+                x.setText(old.get(key,dict(ref=src[0],url=src[1]).get(key,'')))
+            form.addRow(title,x)
+            fields[key]=x
+        form.addRow(label('方向可直接输入。仅星号项必填。开启共享后相关示例可能发送到 DeepSeek。','muted',True))
+        def save():
+            item={}
+            for k,x in fields.items():
+                v=(x.currentText() if k=='cat' else x.toPlainText() if k=='a' else x.text()).strip()
+                if v:
+                    item[k]=v
+            item['source']=[item.pop('ref',''),item.pop('url','')]
+            pos=rows.index(old) if editing else len(rows)
+            updated=rows.copy()
+            updated[pos:pos+1]=[item]
+            try:
+                self.commit_cards(updated,pos)
+            except (OSError,ValueError) as exc:
+                return QMessageBox.warning(d,'未保存',str(exc))
+            d.accept()
+        form.addRow(row(None,button('取消',d.reject),button('保存',save,'cta')))
+        d.exec()
+        d.deleteLater()

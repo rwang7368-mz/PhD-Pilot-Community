@@ -546,7 +546,7 @@ class Pilot(QMainWindow):
     def audio(self,v):
         v.addWidget(label('音频与环境检测','title'))
         c = card(v)
-        c.addWidget(label('耳机 / 扬声器    ·    WASAPI 输出回环','heading'))
+        c.addWidget(label('系统音频 · BlackHole 2ch（Core Audio）' if sys.platform=='darwin' else '耳机 / 扬声器    ·    WASAPI 输出回环','heading'))
         self.out = QComboBox()
         self.mic = QComboBox()
         self.probe_buttons = {}
@@ -577,14 +577,18 @@ class Pilot(QMainWindow):
         c.addWidget(self.probe_msg)
         self.audio_hint = label('','accent',True)
         c.addWidget(self.audio_hint)
-        c.addWidget(label('测试不录音存盘、不转写、不联网。回环包含该输出的所有声音，请选择与会议软件相同的耳机。','muted',True))
+        c.addWidget(label('请在「音频 MIDI 设置」创建耳机 + BlackHole 2ch 多输出设备，并设为系统及会议输出。测试音与耳返使用系统默认输出，请先确认戴好耳机。' if sys.platform=='darwin' else '测试不录音存盘、不转写、不联网。回环包含该输出的所有声音，请选择与会议软件相同的耳机。','muted',True))
         self.refresh_btn = button('刷新设备',self.refresh)
         self.reset_btn = button('恢复默认',self.reset_audio)
         c.addLayout(row(self.refresh_btn,self.reset_btn,None,button('返回面试',lambda:self.goto(0))))
         c = card(v)
         self.cpu = QCheckBox('强制 CPU 模式（显卡异常时使用）')
+        if sys.platform=='darwin':
+            c.addWidget(label('macOS · 使用 CPU 识别英语','muted'))
         self.cpu.toggled.connect(self.remember_audio)
         c.addWidget(self.cpu)
+        if sys.platform=='darwin':
+            self.cpu.hide()
         self.preheat = button('预热并检测语音模型',self.warmup,'cta')
         self.preflight_btn=button('面试前一键检测',self.preflight)
         self.preflight_btn.setToolTip('核对设备、模型、题库及 API，不采集音频。云端模式下仅查询模型列表。')
@@ -620,7 +624,7 @@ class Pilot(QMainWindow):
         c = card(v)
         self.keyinput = QLineEdit()
         self.keyinput.setEchoMode(QLineEdit.Password)
-        self.keyinput.setPlaceholderText('在这里粘贴 API Key，保存至 Windows 凭据管理器')
+        self.keyinput.setPlaceholderText('在这里粘贴 API Key，保存至 macOS 钥匙串' if sys.platform=='darwin' else '在这里粘贴 API Key，保存至 Windows 凭据管理器')
         c.addWidget(self.keyinput)
         self.keylabel = label('','accent',True)
         c.addLayout(row(button('保存密钥',self.save_key,'cta'),button('仅本次使用',lambda:self.save_key(temporary=True)),button('删除密钥',lambda:self.save_key(True)),button('检测连接',self.test_api),None))
@@ -900,7 +904,7 @@ class Pilot(QMainWindow):
             if not (delete and code==1168):
                 self.key_state()
                 detail = '无法删除系统凭据。' if delete else '未确认保存成功，请点击「仅本次使用」再检测连接。'
-                return self.warn(f'Windows 凭据错误（{code}）。{detail}')
+                return self.warn(f'系统凭据错误（{code}）。{detail}')
         self.session_key = key if temporary else ''
         self.keyinput.clear()
         self.revoke()
@@ -1029,7 +1033,7 @@ class Pilot(QMainWindow):
         try:
             outputs,inputs = speech.devices()
         except Exception:
-            self.audio_hint.setText('未能刷新设备，请检查 Windows 音频服务。上次选择已保留。')
+            self.audio_hint.setText('未能刷新设备，请检查系统音频服务。上次选择已保留。')
             return False
         self.available = {'output':outputs,'mic':inputs}
         missing = []
@@ -1069,7 +1073,7 @@ class Pilot(QMainWindow):
         self.meter.setValue(0)
         self.level_text.setText('— dBFS')
         self.probe_msg.setText({
-            'replay':'说话 4 秒，麦克风停止后会从上方所选设备自动回放一次。',
+            'replay':'说话 4 秒，录完后从系统默认输出回放，请先确认耳机已连接。' if sys.platform=='darwin' else '说话 4 秒，麦克风停止后会从上方所选设备自动回放一次。',
             'live':'请戴好耳机并降低音量。耳返时能听到自己的声音，使用扬声器可能产生啸叫。',
             'meter':'仅显示麦克风音量，不播放你的声音。'
         }[self.mic_mode.currentData()])
@@ -1097,7 +1101,9 @@ class Pilot(QMainWindow):
         if kind=='mic' and mode!='meter':
             if not self.out.currentData():
                 return self.warn('请先选择用于试听的输出设备。')
-            if mode=='live' and not self.confirm('耳返将播放到 '+self.out.currentText()+'。\n请确认使用耳机并调低音量，避免扬声器啸叫。开始实时耳返？'):
+            if mode=='live' and sys.platform=='darwin' and not self.confirm('实时耳返将使用系统默认输出。请确认已戴耳机并降低音量。继续？'):
+                return
+            if mode=='live' and sys.platform!='darwin' and not self.confirm('耳返将播放到 '+self.out.currentText()+'。\n请确认使用耳机并调低音量，避免扬声器啸叫。开始实时耳返？'):
                 return
             monitor = (mode,self.out.currentData())
         stop = self.testing = threading.Event()
@@ -1288,7 +1294,7 @@ class Pilot(QMainWindow):
             return self.install_model()
         if not self.out.currentData():
             self.goto(2)
-            return self.warn('请先连接耳机或扬声器，刷新并选择输出设备。')
+            return self.warn('请先在音频与检测配置回环设备并刷新。')
         selected = [('对方',*self.out.currentData())]
         if self.mic.currentData():
             selected.append(('本人',*self.mic.currentData()))

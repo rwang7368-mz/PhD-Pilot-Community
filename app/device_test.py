@@ -1,6 +1,9 @@
 """Short WASAPI checks. No model, network, disk recording or default-device changes."""
 from contextlib import ExitStack
 import math
+import sys
+import speech
+import mac_audio
 import queue
 import time
 
@@ -8,6 +11,8 @@ import numpy as np
 
 
 def output_for(audio, selected):
+    if sys.platform=='darwin':
+        return mac_audio.playback(audio)
     # PortAudio exposes separate indices for a render endpoint and its loopback.
     name = selected['name'].removesuffix(' [Loopback]')
     choices = [d for d in audio.get_device_info_generator()
@@ -47,9 +52,13 @@ def measure(raw, channels, rate, detect=False):
 
 
 def mic_output(audio, selected):
-    import pyaudiowpatch as pa
+    pa=speech.backend()
     index,name = selected
     endpoint = audio.get_device_info_by_index(index)
+    if sys.platform=='darwin':
+        if not speech.valid_device(endpoint,name,True):
+            raise ValueError('请刷新 BlackHole 设备。')
+        return mac_audio.playback(audio)
     if (not endpoint['isLoopbackDevice'] or endpoint['name'].removesuffix(' [Loopback]')!=name
             or endpoint['hostApi']!=audio.get_host_api_info_by_type(pa.paWASAPI)['index']):
         raise ValueError('输出设备已变化，请刷新后重新选择耳机。')
@@ -64,7 +73,7 @@ def speaker_bytes(samples, channels, gain):
 
 
 def run(kind, choice, stop, update, monitor=None):
-    import pyaudiowpatch as pa
+    pa=speech.backend()
     index,name = choice
     playback = kind=='tone'
     mode, selected = monitor if kind=='mic' and monitor else ('meter',None)
@@ -83,9 +92,8 @@ def run(kind, choice, stop, update, monitor=None):
         audio = pa.PyAudio()
         cleanup.callback(audio.terminate)
         d = audio.get_device_info_by_index(index)
-        if (d['name'].removesuffix(' [Loopback]')!=name
-                or bool(d['isLoopbackDevice'])!=(kind!='mic')
-                or d['hostApi']!=audio.get_host_api_info_by_type(pa.paWASAPI)['index']):
+        if (not speech.valid_device(d,name,kind!='mic') or
+                (sys.platform!='darwin' and d['hostApi']!=audio.get_host_api_info_by_type(pa.paWASAPI)['index'])):
             raise ValueError('设备已变化，请刷新后重新选择。')
         rate,ch = int(d['defaultSampleRate']),int(d['maxInputChannels'])
         block = rate//50 if mode=='live' else rate//25

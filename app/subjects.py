@@ -27,8 +27,8 @@ EXAMPLES=[
 def pack(name,rows):
     if not isinstance(name,str) or not 1<=len(name.strip())<=48 or not name.isprintable():
         raise ValueError('专业名称需为 1 至 48 个可显示字符。')
-    if not isinstance(rows,list) or not 1<=len(rows)<=1000:
-        raise ValueError('请提供 1 至 1000 张技术卡。')
+    if not isinstance(rows,list) or not 0<=len(rows)<=1000:
+        raise ValueError('请提供 0 至 1000 张技术卡。')
     cards=[]
     seen=set()
     for i,r in enumerate(rows,1):
@@ -79,25 +79,54 @@ class Catalog:
         self.packs={CFD:(json.loads(Path(__file__).with_name('cfd_cards.json').read_text(encoding='utf8'))),
                     GENERAL:pack(GENERAL,EXAMPLES)[1]}
         self.errors=[]
+        self.paths={}
+        self.originals=self.packs.copy()
+        for name in self.originals:
+            path=self.folder/'custom'/self.filename(name)
+            if path.exists():
+                try:
+                    saved,rows=read(path)
+                    if saved!=name:
+                        raise ValueError('专业名称不匹配')
+                    self.packs[name]=rows
+                except (ValueError,OSError,RecursionError):
+                    self.errors.append(path.name)
         for path in sorted(self.folder.glob('*.json')):
             try:
                 name,cards=read(path)
                 if name in self.packs:
                     raise ValueError('专业重名')
+                self.paths[name]=path
                 self.packs[name]=cards
             except (ValueError,OSError,RecursionError):
                 self.errors.append(path.name)
         selected=settings.value('technical_subject',GENERAL)
         self.selected=selected if selected in self.packs else GENERAL
 
+
+    @staticmethod
+    def filename(name):
+        return hashlib.sha256(name.encode()).hexdigest()+'.json'
+
     def install(self,name,cards):
-        if name in self.packs:
-            raise ValueError('此专业已存在，请修改 JSON 中的 subject 后再导入。')
-        value=encode(name,cards)
-        if len(value.encode('utf8'))>8*1024*1024:
-            raise ValueError('整理后的文件超过 8 MB，请拆分后导入。')
-        self.folder.mkdir(parents=True,exist_ok=True)
-        dest=self.folder/(hashlib.sha256(name.encode()).hexdigest()+'.json')
-        with dest.open('x',encoding='utf8') as f:
-            f.write(value)
+        name,cards=pack(name,cards)
+        if any(n.casefold()==name.casefold() for n in self.packs):
+            raise ValueError('此专业已存在，请换个名称。')
+        self.save(name,cards,new=True)
+
+    def save(self,name,cards,new=False):
+        from PySide6.QtCore import QSaveFile,QIODevice
+        name,cards=pack(name,cards)
+        data=encode(name,cards).encode('utf8')
+        if len(data)>8*1024*1024:
+            raise ValueError('专业库超过 8 MB，请拆分。')
+        folder=self.folder/'custom' if name in self.originals else self.folder
+        path=self.paths.get(name,folder/self.filename(name))
+        if (new and path.exists()) or path.name in self.errors:
+            raise ValueError('该专业文件已存在或读取失败，请先备份检查。')
+        folder.mkdir(parents=True,exist_ok=True)
+        f=QSaveFile(str(path))
+        if not f.open(QIODevice.WriteOnly) or f.write(data)!=len(data) or not f.commit():
+            raise OSError('写入失败，请检查磁盘和目录权限。')
         self.packs[name]=cards
+        self.paths[name]=path

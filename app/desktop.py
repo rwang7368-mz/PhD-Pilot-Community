@@ -19,6 +19,7 @@ import core
 BASE = core.ROOT
 import pilot
 import cfd
+from updates import Updates, VERSION
 from pilot_fonts import FONT_CSS
 from duo_overlay import InterviewOverlay, rehearsal_rects
 from evidence import EvidenceDialog
@@ -145,7 +146,7 @@ class DeepPilot(pilot.Pilot):
         self.mentor=''
         self.mentor_share=False
         self.cfd=cfd.Library(self.ai_settings)
-        self.setWindowTitle('PhD Pilot   /   Community 1.2.2' + ('   ·   免安装完整版' if core.BUNDLED else ''))
+        self.setWindowTitle('PhD Pilot   /   Community '+VERSION + ('   ·   免安装完整版' if core.BUNDLED else ''))
         self.duo=InterviewOverlay(self,icon,'duo')
         for view in (self.answer,self.ref.text,self.duo.answer):
             view.outline_jump.connect(self.jump_to_paragraph)
@@ -189,6 +190,9 @@ class DeepPilot(pilot.Pilot):
         side.addStretch()
         self.guide=None
         self.guide_btn=tool('BookOpen','  使用引导',self.open_guide,'nav','使用引导 (F1)')
+        self.update_btn=tool('SquareArrowOutUpRight','  检查更新',self.open_updates,'nav')
+        self.updates=Updates(self,self.update_btn)
+        side.addWidget(self.update_btn)
         side.addWidget(self.guide_btn)
         QShortcut('F1',self,activated=self.open_guide)
         side.addWidget(self.indicator)
@@ -205,6 +209,11 @@ class DeepPilot(pilot.Pilot):
             self.notice.setText('文字模式可用。点击「开始采集」可先下载英文语音模型，完成后需再次点击并授权。')
             self.check.setText('缺少英文语音模型，请先点击「下载英文语音模型」。')
         self.tick()
+
+    def open_updates(self):
+        self.updates.showNormal()
+        self.updates.raise_()
+        self.updates.activateWindow()
 
     def show_startup_guide(self):
         if self.ai_settings.value(SHOW_KEY,True,type=bool):
@@ -294,6 +303,7 @@ class DeepPilot(pilot.Pilot):
         self.warn('F1   使用引导\nAlt + R   专注阅读\nAlt + L   锁定或解锁回答\nAlt + B   字幕 + 回答浮窗\nAlt + T   字幕浮窗\nAlt + F   双屏演练\nAlt + Enter   请求 AI 回答')
 
     def closeEvent(self,event):
+        self.updates.close()
         if self.guide:
             self.guide.close()
         if self.duo:
@@ -738,6 +748,26 @@ if __name__=='__main__':
     if sys.platform=='win32':
         from ctypes import windll, c_wchar_p
         windll.shell32.SetCurrentProcessExplicitAppUserModelID(c_wchar_p(APP_ID))
+    if sys.platform=='darwin' and '--check' in sys.argv:
+        import tempfile
+        from unittest.mock import patch
+        import speech, get_model, pyaudio, keyring.backends.macOS
+        import numpy as np
+        with tempfile.TemporaryDirectory() as tmp:
+            assert core.BUNDLED and get_model.speech_present()
+            assert speech.load_decoder(True).device=='CPU'
+            speech.Splitter().feed(np.zeros(512,dtype=np.float32))
+            idx=core.Index([(1,'What is a baseline?','Example')])
+            idx.build()
+            assert idx.matrix.shape==(1,384)
+            app=QApplication([])
+            with patch.object(core,'keyring',return_value=''),patch.object(speech,'devices',return_value=([],[])),patch.object(pilot,'async_run',lambda f:f()):
+                win=DeepPilot(Path(tmp))
+                win.show_startup_guide()
+                win.guide.select(4)
+                app.processEvents()
+                win.close()
+        sys.exit(0)
     app=QApplication(sys.argv)
     app.setWindowIcon(QIcon(str(ROCKET)))
     app.setStyle('Fusion')

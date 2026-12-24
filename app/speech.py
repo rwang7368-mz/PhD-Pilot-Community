@@ -1,5 +1,7 @@
 """WASAPI capture, frame-level Silero VAD and incremental Whisper decoding."""
 import os
+import sys
+import mac_audio
 import queue
 import threading
 from collections import deque
@@ -20,8 +22,22 @@ def cuda_paths():
         os.environ['PATH'] = str(path)+os.pathsep+os.environ['PATH']
 
 
+def backend():
+    if sys.platform=='darwin':
+        import pyaudio as pa
+    else:
+        import pyaudiowpatch as pa
+    return pa
+
+def valid_device(d,name,remote):
+    if sys.platform=='darwin':
+        return d['name']==name and d['maxInputChannels']>0 and mac_audio.loopback(d)==remote
+    return d['name'].removesuffix(' [Loopback]')==name and d['isLoopbackDevice']==remote
+
 def devices():
-    import pyaudiowpatch as pa
+    pa=backend()
+    if sys.platform=='darwin':
+        return mac_audio.devices(pa)
     p = pa.PyAudio()
     try:
         api = p.get_host_api_info_by_type(pa.paWASAPI)['index']
@@ -62,6 +78,7 @@ class Decoder:
 
 
 def load_decoder(cpu=False):
+    cpu=cpu or sys.platform=='darwin'
     if not cpu:
         try:
             return Decoder()
@@ -105,7 +122,7 @@ class Splitter:
 
 
 def capture(selected, decoder, stop, send):
-    import pyaudiowpatch as pa
+    pa=backend()
     import soxr
     audio = pa.PyAudio()
     audio_q = queue.Queue(maxsize=220)
@@ -142,7 +159,7 @@ def capture(selected, decoder, stop, send):
     try:
         for who, index, expected in selected:
             d = audio.get_device_info_by_index(index)
-            if d['name'].replace(' [Loopback]', '')!=expected or d['isLoopbackDevice']!=(who=='对方'):
+            if not valid_device(d,expected,who=='对方'):
                 raise RuntimeError('设备已变化，请刷新')
             rate,n = int(d['defaultSampleRate']),int(d['maxInputChannels'])
             states[who] = [n,soxr.ResampleStream(rate,16000,1,dtype='float32',quality='LQ'),

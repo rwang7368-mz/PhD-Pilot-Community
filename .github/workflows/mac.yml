@@ -1,0 +1,30 @@
+name: Build macOS Community
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: brew install portaudio
+      - run: |
+          export CFLAGS="-I$(brew --prefix portaudio)/include"
+          export LDFLAGS="-L$(brew --prefix portaudio)/lib"
+          python -m pip install -r requirements.txt 'pyinstaller>=6.12,<7' pillow
+          bash portable/build-mac.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PhDPilot-${{ matrix.runner }}
+          path: dist/PhD-Pilot-Community-*-macOS-*.zip*
+          if-no-files-found: error

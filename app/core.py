@@ -14,14 +14,37 @@ import numpy as np
 
 import os
 ROOT = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "PhDPilotCommunity"
+if sys.platform=='darwin':
+    import certifi
+    os.environ.setdefault('SSL_CERT_FILE',certifi.where())
+    if not os.environ.get('LOCALAPPDATA'):
+        ROOT=Path.home()/'Library'/'Application Support'/'PhDPilotCommunity'
 RUNTIME = Path(__file__).resolve().parent.parent
 BUNDLED = (RUNTIME / 'offline.marker').is_file() and RUNTIME == Path(sys.executable).resolve().parent
+if sys.platform=='darwin' and getattr(sys,'frozen',False):
+    RUNTIME=Path(sys._MEIPASS)
+    BUNDLED=(RUNTIME/'models'/'base.en'/'model.bin').is_file()
 MODELS = (RUNTIME if BUNDLED else ROOT) / 'models'
+if sys.platform=='darwin' and not getattr(sys,'frozen',False):
+    included=RUNTIME/'build'/'mac-inputs'/'PhDPilotCommunity'/'models'
+    if included.is_dir() and not os.environ.get('LOCALAPPDATA'):
+        MODELS=included
+        BUNDLED=True
 CREDENTIAL = 'PhD Pilot Community / DeepSeek'
 HOST = 'https://api.deepseek.com'
 
 
 def keyring(value=None):
+    if sys.platform=='darwin':
+        from keyring.backends.macOS import Keyring
+        store=Keyring()
+        if value is None:
+            return store.get_password(CREDENTIAL,'DeepSeek') or ''
+        if value:
+            store.set_password(CREDENTIAL,'DeepSeek',value)
+        elif store.get_password(CREDENTIAL,'DeepSeek'):
+            store.delete_password(CREDENTIAL,'DeepSeek')
+        return
     import win32cred as cred
     if value is not None:
         if value:

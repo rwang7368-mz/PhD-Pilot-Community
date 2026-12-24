@@ -1,4 +1,5 @@
 """Non-modal getting started guide. Reading it never starts a session."""
+import sys
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
     QFrame, QPushButton, QCheckBox, QScrollArea)
@@ -7,13 +8,16 @@ SHOW_KEY = 'guide/show_at_startup'
 
 
 def topics(audio_tip):
+    mac=sys.platform=='darwin'
+    if mac:
+        audio_tip=audio_tip.split('显卡异常')[0]+'使用 CPU 转写，首次采集请允许麦克风权限。'
     return [
         ('初次使用', 'Play', '先用一道示例题熟悉界面', '无需麦克风、语音模型或 API 密钥。', [
             ('查看示例', '在「实时面试」右下角点击「示例练习」，用左右按钮切换问题。'),
             ('试着回答', '先读双语字幕，自己说一遍，再对照参考回答中的高亮词。'),
             ('换个问题', '在字幕下方输入英文问题，按 Enter 检索。示例练习不会启动音频采集。')]),
         ('音频设置', 'Headphones', '戴着耳机也能转写对方的英语', '打开侧栏「音频与检测」，先完成以下三步。', [
-            ('选择设备', '选择会议软件正在使用的耳机。播放英文音频，点击「检测回环」观察电平。'),
+            ('选择设备', '安装 BlackHole 2ch，在音频 MIDI 设置中将它和耳机组合成多输出设备，设为系统与会议输出。应用中选择 BlackHole 2ch。' if mac else '选择会议软件正在使用的耳机。播放英文音频，点击「检测回环」观察电平。'),
             ('准备模型', audio_tip),
             ('检查状态', 'CPU 就绪表示模型已加载。回到「实时面试」点击「开始采集」，获得许可后确认。输出回环也会收到通知声。')]),
         ('翻译与 AI', 'Sparkles', '按需开启中文翻译和参考回答', '本地模式可转写英文。云端模式会发送文字，可能产生 API 费用。', [
@@ -24,6 +28,10 @@ def topics(audio_tip):
             ('面试题库', '导入或粘贴已有问答。双击一道题进行本地练习，相近的问法可以合并。'),
             ('个人资料', '从题库进入个人资料库，核对材料并移除敏感内容。AI 提取会发送所选正文，保存前逐条核实。'),
             ('专业技术库', '选择适合自己的学科或导入技术卡。生成回答后查看依据，核对数字和个人贡献。')]),
+        ('专业技术库', 'BookOpen', '创建你的专业与技术卡', '打开侧栏「专业技术库」。专业之间独立检索，编辑仅保存在本机。', [
+            ('新建专业', '点击「新建专业」，输入学科名称。例如材料科学。也可以在当前专业直接添加内容。'),
+            ('添加技术卡', '点击「添加技术卡」，输入方向、问题或标题、回答或知识内容。术语、提示与文献选填，保存后即可检索。'),
+            ('使用与备份', '选定专业后可搜索、编辑、删除卡片或导出 JSON。开启共享后，云端回答可发送最多 2 条相关示例。')]),
         ('浮窗操作', 'Duplex', '把字幕和回答放在同一窗口', '使用快捷键时，请先让主窗口获得焦点。', [
             ('Alt + B', '打开或收起「字幕 + 回答」。拖动顶部移动浮窗，调整透明度和字号。'),
             ('Alt + L', '锁定当前回答，避免新问题打断阅读。读完后再次按下即可解锁。'),
@@ -90,6 +98,12 @@ class Guide(QDialog):
         self.on_start.setChecked(owner.ai_settings.value(SHOW_KEY, True, type=bool))
         self.on_start.toggled.connect(self.save_choice)
         footer.addWidget(self.on_start)
+        self.check_updates = QCheckBox('启动时检查 GitHub 更新')
+        self.check_updates.setToolTip('每天最多一次，仅查询 GitHub 正式版，不上传面试内容。')
+        self.check_updates.setChecked(owner.updates.auto.isChecked())
+        self.check_updates.toggled.connect(owner.updates.auto.setChecked)
+        owner.updates.auto.toggled.connect(self.check_updates.setChecked)
+        footer.addWidget(self.check_updates)
         footer.addStretch()
         self.skip = self.action('跳过本次', self.reject, 'flat')
         self.back = self.action('上一步', lambda: self.select(self.index-1))
@@ -100,7 +114,7 @@ class Guide(QDialog):
         layout.addLayout(footer)
         self.select(0)
         area = owner.screen().availableGeometry()
-        self.resize(min(690, area.width()-28), min(464, area.height()-60))
+        self.resize(min(780, area.width()-28), min(464, area.height()-60))
 
     @staticmethod
     def action(title, fn, kind=''):
