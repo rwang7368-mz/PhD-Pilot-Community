@@ -1,0 +1,58 @@
+name: Universal 2 verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [build/mac-community-1.3.0]
+    paths: ['portable/universal.*','portable/verify-universal.sh','.github/workflows/universal.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  combine:
+    runs-on: macos-15-intel
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '51592128145'
+          name: PhDPilot-macos-15-intel
+          path: inputs
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '51593885203'
+          name: PhDPilot-macos-26
+          path: inputs
+      - name: Combine native libraries and sign locally
+        run: python -u portable/universal.py
+      - name: Check Universal 2 on Intel
+        timeout-minutes: 3
+        run: bash portable/verify-universal.sh dist/universal x86_64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PhDPilot-universal2
+          path: dist/universal/*.zip*
+          compression-level: 0
+          if-no-files-found: error
+  apple:
+    needs: combine
+    runs-on: macos-26
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: PhDPilot-universal2
+          path: validation
+      - name: Check same archive on Apple Silicon
+        timeout-minutes: 3
+        run: bash portable/verify-universal.sh validation arm64
