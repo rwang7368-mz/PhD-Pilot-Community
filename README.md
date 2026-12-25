@@ -2,13 +2,18 @@
 
 # PhD Pilot Community
 
-**英文面试实时翻译程序 · Windows 免安装版与 macOS 实验版**
+**英文面试实时翻译 · 双语字幕 · 个性化参考回答**
 
-Windows 双击 EXE 即可使用，无需安装 Python 或另下模型。英文转写、题库和语义检索可在本机离线使用。**支持联网接入 DeepSeek API**，配置自己的密钥后即可使用中文翻译、资料提取和 AI 参考回答。
+| 设备 | 下载应用 | 文件大小 | 校验与说明 |
+| --- | --- | ---: | --- |
+| Windows 10 / 11 x64 | [**下载 Windows 1.3.1 · EXE**](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/download/v1.3.1/PhD-Pilot-Community-1.3.1-Portable.exe) | 365 MB | [SHA-256](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/download/v1.3.1/PhD-Pilot-Community-1.3.1-Portable.exe.sha256) · [发布页](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/tag/v1.3.1) |
+| Mac · Apple Silicon 或 Intel | [**下载 macOS 1.3.0 · Universal 2 ZIP**](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/download/v1.3.0/PhD-Pilot-Community-1.3.0-macOS-universal2.zip) | 364 MB | [SHA-256](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/download/v1.3.0/PhD-Pilot-Community-1.3.0-macOS-universal2.zip.sha256) · [发布页](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/tag/v1.3.0) |
 
-**1.3.1 免安装完整版** · Windows x64 · 单文件 EXE · 内置 Python、运行依赖、英文语音识别和 MiniLM 语义检索
+**Mac 用户请下载 1.3.0。** 两种芯片使用同一个安装包。GitHub 的 Latest 指向 Windows 1.3.1，Mac 应用即使提示发现此版本也无需升级。
 
-[**查看 GitHub 正式发布包**](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/latest) · [让 AI 下载整个项目](#让-ai-下载整个项目) · [使用引导](#使用引导) · [快速开始](#快速开始) · [隐私说明](PRIVACY.md) · [MIT](LICENSE)
+两款应用都内置英文语音识别和 MiniLM 语义检索模型，无需安装 Python。英文转写、题库和语义检索可在本机使用。中文翻译、资料提取和 AI 参考回答需要联网并配置自己的 DeepSeek API 密钥。
+
+[Windows 快速开始](#快速开始) · [Mac 安装与音频](#macos) · [使用引导](#使用引导) · [自定义专业](#自定义专业) · [让 AI 下载整个项目](#让-ai-下载整个项目) · [隐私说明](PRIVACY.md) · [MIT](LICENSE)
 
 ![实时面试主界面，展示中英字幕、会话记录及分段参考回答](docs/interview.png)
 
@@ -29,25 +34,36 @@ PhD Pilot provides real-time English transcription and optional Chinese translat
 
 | 想做什么 | 需要准备什么 |
 | --- | --- |
-| 整理问答、合并相似题、检索关键词、练习示例 | 免安装完整版直接打开 |
-| 转写耳机里的英文、按语义查找相似问题 | 免安装完整版已内置两个模型 |
+| 整理问答、合并相似题、检索关键词、练习示例 | 打开应用即可使用 |
+| 转写耳机里的英文、按语义查找相似问题 | 使用内置模型，Mac 需配置会议音频回环 |
 | 查看中文翻译、提取材料信息、生成参考回答 | 自备 DeepSeek API 密钥，按需开启相应功能 |
 
-免安装完整版不含个人资料或 API 密钥。首次启动为本地模式。请只在获得参与方许可、且符合面试或会议规则时使用录音、转写和 AI 辅助功能。
+两个平台的应用均不含个人资料或 API 密钥。首次启动为本地模式。请只在获得参与方许可、且符合面试或会议规则时使用录音、转写和 AI 辅助功能。
 
 ## 更新与数据保留
 
 打开侧栏「检查更新」，可立即检查，也可以勾选启动时每天检查一次（默认关闭）。仅查询本仓库 GitHub 最新正式版。新版本会显示在侧栏。选择「下载新版」并指定新文件名，程序按 GitHub 返回的大小及 SHA256 校验后才保存，不会自动运行或覆盖现有文件。缺少对应架构的安装包或校验值时，可打开发布页查看。校验不能替代发布者签名。若 Windows 智能应用控制拦截未签名文件，请保留安全设置，查看源码运行说明。
 
-退出旧版后用同一系统账户运行新社区版，原题库、个人资料、导师设置、专业库和设备偏好会继续使用。升级前建议关闭程序并备份整个数据目录。仅本次使用的密钥与共享授权不会跨会话保存。个人版、其他账户及不同电脑之间不自动同步。首次使用新功能需先运行含更新入口的版本。
+退出旧版后用同一系统账户运行新社区版，原题库、个人资料、导师设置、专业库和设备偏好会继续使用。升级前建议关闭程序并备份整个数据目录。如果修改过内置 CFD 库，请先在旧版导出 JSON，升级 Windows 版后再导入。仅本次使用的密钥与共享授权不会跨会话保存。个人版、其他账户及不同电脑之间不自动同步。首次使用新功能需先运行含更新入口的版本。
 
 ## 自定义专业
 
+Windows 1.3.1 仅预置「通用研究方法」。Mac 1.3.0 另保留「计算流体力学（CFD）」示例。两个版本都可以建立自己的专业库。
+
 在「专业技术库」选择「新建专业」，例如材料科学。点击「添加技术卡」，方向可输入新名称或选择已有项。填写问题或标题与回答或知识内容，按需补充中英文术语、备注和文献链接。保存后立即用于当前专业检索。编辑内置专业会保存本机副本。切换专业不会清空其他卡片，导出 JSON 可备份当前库。按 F1 查看第 5 页操作示例。
 
-## macOS 实验版
+## macOS
 
-Mac 带模型源码包已含英文和语义模型，下面的校验脚本会直接复用。普通源码包首次运行校验脚本时需下载模型。源码运行建议使用原生架构的 Python 3.12、Homebrew 及命令行开发工具。进入仓库根目录后运行
+1. 下载 [Universal 2 压缩包](https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/download/v1.3.0/PhD-Pilot-Community-1.3.0-macOS-universal2.zip)，解压后将 `PhD Pilot.app` 拖入「应用程序」。本包未经 Apple Developer ID 签名和公证。如系统阻止启动，请保留安全设置。
+2. 首次启动可先用文字输入或内置示例练习。需要采集声音时，请允许应用访问麦克风。
+3. 英文识别使用 CPU。转写会议声音需另装 [BlackHole 2ch](https://github.com/ExistentialAudio/BlackHole)。在「音频 MIDI 设置」创建多输出设备，勾选耳机和 BlackHole 2ch，将其设为系统和会议输出。请勿把会议麦克风设成 BlackHole。在应用中选择 BlackHole 2ch 并检测回环，个人麦克风可关闭。测试音和麦克风回放走系统默认输出。请先确认输出为耳机。未安装虚拟设备时可用文字功能。
+
+资料保存在 `~/Library/Application Support/PhDPilotCommunity`，持久密钥使用系统钥匙串。
+
+<details>
+<summary>开发者选读 · 从源码运行或构建 Mac 应用</summary>
+
+请使用 [Mac 1.3.0 源码](https://github.com/rwang7368-mz/PhD-Pilot-Community/tree/v1.3.0)、原生架构的 Python 3.12、Homebrew 及命令行开发工具。源码不含模型，首次运行校验脚本时需要联网下载。进入该版本源码根目录后执行
 
 ```bash
 brew install portaudio
@@ -60,22 +76,22 @@ python portable/mac_models.py
 python app/desktop.py
 ```
 
-英文识别使用 CPU。转写会议声音需另装 [BlackHole 2ch](https://github.com/ExistentialAudio/BlackHole)。在「音频 MIDI 设置」创建多输出设备，勾选耳机和 BlackHole 2ch，将其设为系统和会议输出。请勿把会议麦克风设成 BlackHole。允许终端或应用使用麦克风。在应用中选择 BlackHole 2ch 并检测回环，个人麦克风可关闭。测试音和麦克风回放走系统默认输出。请先确认输出为耳机。未安装虚拟设备时可用文字功能。
+构建当前芯片的应用需在上述环境安装 `python -m pip install 'pyinstaller>=6.12,<7' pillow` 后执行 `bash portable/build-mac.sh`。发布的 Universal 2 包已在两种架构的构建机上完成自检，实际音频效果取决于本机权限、设备和回环配置。
 
-资料保存在 `~/Library/Application Support/PhDPilotCommunity`，持久密钥使用系统钥匙串。Mac 应用构建需在上述环境安装 `python -m pip install 'pyinstaller>=6.12,<7' pillow` 后执行 `bash portable/build-mac.sh`。也可手动运行 GitHub Actions 的 Build macOS Community 工作流。两种架构独立构建、运行自检、生成 ZIP，不自动发布。构建未配置 Apple Developer ID 签名或公证，分发前须在真机验证权限、回环与启动。仅在发布页有相应资产时提供下载。
+</details>
 
 ## 让 AI 下载整个项目
 
-将下面的提示词复制给能联网、操作本机文件的 AI 助手。它会同时下载完整源码和对应的 Windows 免安装完整版。只想使用软件时，可以直接在页首发布页选择对应的 EXE。
+将下面的提示词复制给能联网并操作本机文件的 AI 助手。只想使用软件时，点页首对应平台的下载链接即可。
 
 ```text
-请帮我把 PhD Pilot Community 的完整 Git 仓库和最新稳定版本的 Windows x64 免安装完整版 EXE 下载到本机。
+请帮我下载 PhD Pilot Community 的完整 Git 仓库和适合本机的应用。
 
-1. 在系统下载目录下新建 PhD-Pilot 文件夹，若已存在就使用新的带序号目录，不覆盖已有文件。
-2. 从 https://github.com/rwang7368-mz/PhD-Pilot-Community.git 执行完整的 git clone --recurse-submodules，保存到 source 子目录。保留 .git、分支历史、标签和隐藏文件，不要浅克隆。若没有 Git，请先说明并征求我的同意再安装。
-3. 在 https://github.com/rwang7368-mz/PhD-Pilot-Community/releases/latest 确认最新稳定版本，把该版本的 PhD-Pilot-Community-版本号-Portable.exe 和同名 .sha256 文件下载到 release 子目录。不要只下载 Source code.zip。运行依赖、英文语音模型和语义检索模型已内置，无需单独下载模型。
-4. 计算 EXE 的 SHA-256，和发布页校验文件比对。确认源码中能找到该版本标签，检查 README.md、LICENSE、app、tests 和 portable 是否齐全。若校验失败或附件缺失，请明确报告，不要运行文件。
-5. 用中文告诉我源码与 EXE 的完整路径、版本号、校验结果和启动方法。只下载并核验，不自动运行程序、不读取个人资料、不配置 API 密钥。
+1. 在下载目录新建 PhD-Pilot 文件夹，重名时加序号，保留已有文件。
+2. 从 https://github.com/rwang7368-mz/PhD-Pilot-Community.git 执行完整的 git clone --recurse-submodules，保存到 source 子目录。保留历史和标签。若没有 Git，先征求我的同意再安装。
+3. 根据系统选择发布附件。Windows x64 使用 v1.3.1 的 PhD-Pilot-Community-1.3.1-Portable.exe。Apple Silicon 和 Intel Mac 都使用 v1.3.0 的 PhD-Pilot-Community-1.3.0-macOS-universal2.zip。其他平台先告知我。
+4. 从 https://github.com/rwang7368-mz/PhD-Pilot-Community/releases 对应标签的发布页下载该文件和同名 .sha256 文件到 release 子目录。核对 SHA-256，确认源码仓库有对应标签。缺少附件或校验失败请停止并告知我。
+5. 用中文报告源码和应用的完整路径、版本号、校验结果与启动方法。只下载并核验，不自动执行程序，不读取个人资料，不配置密钥。
 ```
 
 ## 使用引导
@@ -117,7 +133,7 @@ python app/desktop.py
 | 个人资料库 | 已核实的个人事实 | 项目职责、实验条件和实际结果 |
 | 专业技术库 | 可复用的方法、术语和解释 | 交叉验证、网格收敛性、混杂因素 |
 
-仅内置通用研究方法。其他专业可以从[示例格式](examples/README.md)开始制作 JSON 卡片。请把个人贡献留在资料库，避免随专业卡片一起导出。
+自建专业时可以从[示例格式](examples/README.md)开始制作 JSON 卡片。请把个人贡献留在资料库，避免随专业卡片一起导出。
 
 ## 音频与字幕排障
 
